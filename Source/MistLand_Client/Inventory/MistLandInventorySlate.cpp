@@ -15,9 +15,9 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Center)
-		.Padding(30, 0, 0, 0)
+		.Padding(20, 0, 0, 0)
 		[
-			SNew(SBox).WidthOverride(350).HeightOverride(600)
+			SNew(SBox).WidthOverride(480).HeightOverride(650)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
@@ -28,7 +28,7 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(TEXT("MOCHILA")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 20))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 22))
 						.Justification(ETextJustify::Center)
 					]
 					+ SVerticalBox::Slot().FillHeight(1)
@@ -44,9 +44,9 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Center)
-		.Padding(0, 0, 30, 0)
+		.Padding(0, 0, 20, 0)
 		[
-			SNew(SBox).WidthOverride(450).HeightOverride(650)
+			SNew(SBox).WidthOverride(550).HeightOverride(700)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
@@ -57,14 +57,14 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(TEXT("INVENTARIO")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 20))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 22))
 						.Justification(ETextJustify::Center)
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 					[
 						SAssignNew(GoldText, STextBlock)
 						.Text(FText::FromString(TEXT("Gold: 0")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+						.Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)
 					[
@@ -172,7 +172,7 @@ void SMistLandInventory::RebuildInventoryList()
 				[
 					SNew(STextBlock)
 					.Text(FText::FromString(Text))
-					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 15))
 				]
 			];
 
@@ -206,7 +206,7 @@ void SMistLandInventory::RebuildInventoryList()
 	{
 		InventoryList->AddSlot().AutoHeight()
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15))
 		];
 	}
 }
@@ -234,7 +234,7 @@ void SMistLandInventory::RebuildBackpackList()
 				[
 					SNew(STextBlock)
 					.Text(FText::FromString(Text))
-					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 15))
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
@@ -248,7 +248,7 @@ void SMistLandInventory::RebuildBackpackList()
 	{
 		BackpackList->AddSlot().AutoHeight()
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazia)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazia)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15))
 		];
 	}
 }
@@ -265,7 +265,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(bRecycleMode ? TEXT("Selecione itens [R] para reciclar") : TEXT("")))
-			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 12))
+			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 13))
 		];
 		return;
 	}
@@ -274,7 +274,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 	[
 		SNew(STextBlock)
 		.Text(FText::FromString(FString::Printf(TEXT("Reciclando %d item(s):"), Inventory->RecycleSlotIndices.Num())))
-		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
 	];
 
 	TArray<FRecycleReward> Rewards = Inventory->GetRecyclePreview();
@@ -284,7 +284,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(FString::Printf(TEXT("  -> %s x%d"), *Reward.ItemName, Reward.Count)))
-			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
+			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 13))
 		];
 	}
 
