@@ -6,19 +6,31 @@
 void AMistLandInventoryHUD::BeginPlay()
 {
 	Super::BeginPlay();
+	UE_LOG(LogTemp, Log, TEXT("MistLandInventoryHUD BeginPlay"));
 }
 
 void AMistLandInventoryHUD::SetInventory(UMistLandInventoryComponent* InInventory)
 {
 	Inventory = InInventory;
+	UE_LOG(LogTemp, Log, TEXT("HUD received inventory"));
 }
 
 void AMistLandInventoryHUD::ToggleInventory()
 {
-	if (!Inventory) return;
+	UE_LOG(LogTemp, Log, TEXT("HUD ToggleInventory called. Inventory=%s"), Inventory ? TEXT("valid") : TEXT("null"));
+	
+	if (!Inventory)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No inventory set on HUD"));
+		return;
+	}
 
 	APlayerController* PC = GetOwningPlayerController();
-	if (!PC) return;
+	if (!PC)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No player controller"));
+		return;
+	}
 
 	if (bInventoryOpen)
 	{
@@ -29,12 +41,14 @@ void AMistLandInventoryHUD::ToggleInventory()
 		PC->SetShowMouseCursor(false);
 		PC->SetInputMode(FInputModeGameOnly());
 		bInventoryOpen = false;
+		UE_LOG(LogTemp, Log, TEXT("Inventory closed"));
 	}
 	else
 	{
 		if (!InventoryWidget.IsValid())
 		{
 			InventoryWidget = SNew(SMistLandInventory).Inventory(Inventory);
+			UE_LOG(LogTemp, Log, TEXT("Created inventory widget"));
 		}
 		else
 		{
@@ -45,5 +59,6 @@ void AMistLandInventoryHUD::ToggleInventory()
 		PC->SetShowMouseCursor(true);
 		PC->SetInputMode(FInputModeGameAndUI());
 		bInventoryOpen = true;
+		UE_LOG(LogTemp, Log, TEXT("Inventory opened"));
 	}
 }

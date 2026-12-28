@@ -5,27 +5,40 @@
 #include "MistLandSubsystem.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 
 AMistLandInventoryGameMode::AMistLandInventoryGameMode()
 {
 	HUDClass = AMistLandInventoryHUD::StaticClass();
+	// Keep the third person character
+	DefaultPawnClass = nullptr; // Will use the one from the map
 }
 
 void AMistLandInventoryGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	// Delay setup to ensure pawn and HUD are ready
+	GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
 	{
-		if (APlayerController* PC = It->Get())
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 		{
-			if (APawn* Pawn = PC->GetPawn())
+			if (APlayerController* PC = It->Get())
 			{
-				SetupInventoryForPawn(Pawn);
+				InventoryHUD = Cast<AMistLandInventoryHUD>(PC->GetHUD());
+				UE_LOG(LogTemp, Log, TEXT("HUD: %s"), InventoryHUD ? TEXT("MistLandInventoryHUD") : TEXT("other"));
+				
+				if (APawn* Pawn = PC->GetPawn())
+				{
+					SetupInventoryForPawn(Pawn);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("No pawn found"));
+				}
 			}
-			InventoryHUD = Cast<AMistLandInventoryHUD>(PC->GetHUD());
 		}
-	}
+	});
 }
 
 void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
@@ -56,7 +69,6 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		}
 	}
 
-	// Test items with types
 	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, TEXT("Pocao de HP"));
 	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, TEXT("Pocao de MP"));
 	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, TEXT("Espada de Ferro"));
@@ -69,11 +81,12 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		InventoryHUD->SetInventory(CurrentInventory);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Inventory ready. Press I to open."));
+	UE_LOG(LogTemp, Log, TEXT("Inventory ready on %s. Press I to open."), *Pawn->GetName());
 }
 
 void AMistLandInventoryGameMode::ToggleInventory()
 {
+	UE_LOG(LogTemp, Log, TEXT("GameMode ToggleInventory. HUD=%s"), InventoryHUD ? TEXT("valid") : TEXT("null"));
 	if (InventoryHUD)
 	{
 		InventoryHUD->ToggleInventory();
