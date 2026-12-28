@@ -7,6 +7,8 @@
 #include "Widgets/SToolTip.h"
 #include "Widgets/SOverlay.h"
 
+// Hotbar disabled for now
+
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 {
 	FString TooltipText = FString::Printf(TEXT("%s\n"), *Item.ItemName);
@@ -321,18 +323,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 		]
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Bottom)
-		.Padding(0, 0, 0, 20)
-		[
-			SNew(SBorder)
-			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-			.Padding(5)
-			[
-				SAssignNew(HotbarBox, SHorizontalBox)
-			]
-		]
-		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
 		[
 			SAssignNew(ContextMenu, SBorder)
@@ -425,11 +415,6 @@ FReply SMistLandInventory::OnSortClicked()
 
 FReply SMistLandInventory::OnHotbarClicked(int32 HotbarIndex)
 {
-	if (Inventory)
-	{
-		Inventory->UseHotbarSlot(HotbarIndex);
-		Refresh();
-	}
 	return FReply::Handled();
 }
 
@@ -455,52 +440,10 @@ void SMistLandInventory::Refresh()
 	RebuildBackpackList();
 	RebuildEquippedList();
 	RebuildRecyclePreview();
-	RebuildHotbar();
 }
 
 void SMistLandInventory::RebuildHotbar()
 {
-	if (!HotbarBox.IsValid() || !Inventory) return;
-
-	HotbarBox->ClearChildren();
-
-	for (int32 i = 0; i < 10; ++i)
-	{
-		FString Label = FString::Printf(TEXT("%d"), i == 9 ? 0 : i + 1);
-		FLinearColor BgColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.8f);
-		
-		if (Inventory->HotbarSlots.IsValidIndex(i) && Inventory->HotbarSlots[i] >= 0)
-		{
-			int32 BagSlot = Inventory->HotbarSlots[i];
-			if (Inventory->BagSlots.IsValidIndex(BagSlot) && Inventory->BagSlots[BagSlot].IsValid())
-			{
-				BgColor = UMistLandInventoryComponent::GetColorValue(Inventory->BagSlots[BagSlot].Color);
-				BgColor.A = 0.8f;
-				Label = FString::Printf(TEXT("%d\nx%d"), i == 9 ? 0 : i + 1, Inventory->BagSlots[BagSlot].Count);
-			}
-		}
-
-		HotbarBox->AddSlot().AutoWidth().Padding(2)
-		[
-			SNew(SBox).WidthOverride(50).HeightOverride(50)
-			[
-				SNew(SButton)
-				.OnClicked(this, &SMistLandInventory::OnHotbarClicked, i)
-				[
-					SNew(SBorder)
-					.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-					.BorderBackgroundColor(BgColor)
-					.Padding(2)
-					[
-						SNew(STextBlock)
-						.Text(FText::FromString(Label))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 10))
-						.Justification(ETextJustify::Center)
-					]
-				]
-			]
-		];
-	}
 }
 
 void SMistLandInventory::RebuildInventoryGrid()
