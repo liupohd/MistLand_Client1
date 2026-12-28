@@ -10,15 +10,13 @@
 AMistLandInventoryGameMode::AMistLandInventoryGameMode()
 {
 	HUDClass = AMistLandInventoryHUD::StaticClass();
-	// Keep the third person character
-	DefaultPawnClass = nullptr; // Will use the one from the map
+	DefaultPawnClass = nullptr;
 }
 
 void AMistLandInventoryGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Delay setup to ensure pawn and HUD are ready
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
 	{
 		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
@@ -69,10 +67,22 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		}
 	}
 
-	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, TEXT("Pocao de HP"));
-	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, TEXT("Pocao de MP"));
-	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, TEXT("Espada de Ferro"));
-	CurrentInventory->AddToBag(3001, 20, false, EItemType::Material, TEXT("Minerio de Ferro"));
+	// Consumables
+	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, EEquipSlot::None, TEXT("Pocao de HP"), 0, 0);
+	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, EEquipSlot::None, TEXT("Pocao de MP"), 0, 0);
+	
+	// Weapons
+	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, EEquipSlot::Weapon, TEXT("Espada de Ferro"), 1, 5);
+	CurrentInventory->AddToBag(2002, 1, false, EItemType::Equipment, EEquipSlot::Weapon, TEXT("Arco de Caca"), 1, 3);
+	
+	// Armor
+	CurrentInventory->AddToBag(2003, 1, false, EItemType::Equipment, EEquipSlot::Chest, TEXT("Armadura de Couro"), 1, 3);
+	CurrentInventory->AddToBag(2004, 1, false, EItemType::Equipment, EEquipSlot::Helmet, TEXT("Elmo de Ferro"), 1, 2);
+	CurrentInventory->AddToBag(2005, 1, false, EItemType::Equipment, EEquipSlot::Ring1, TEXT("Anel Magico"), 2, 10);
+	
+	// Materials
+	CurrentInventory->AddToBag(3001, 20, false, EItemType::Material, EEquipSlot::None, TEXT("Minerio de Ferro"), 0, 0);
+	
 	CurrentInventory->Gold = 1000;
 	CurrentInventory->Coin = 500;
 
