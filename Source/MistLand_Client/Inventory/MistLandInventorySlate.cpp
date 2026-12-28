@@ -6,48 +6,6 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SToolTip.h"
 
-// Drag drop operation
-class FInventoryDragDropOp : public FDragDropOperation
-{
-public:
-	DRAG_DROP_OPERATOR_TYPE(FInventoryDragDropOp, FDragDropOperation)
-
-	int32 SourceSlotIndex = -1;
-	bool bFromBackpack = false;
-	FInventoryItem Item;
-
-	static TSharedRef<FInventoryDragDropOp> New(int32 InSlotIndex, bool bInFromBackpack, const FInventoryItem& InItem)
-	{
-		TSharedRef<FInventoryDragDropOp> Op = MakeShareable(new FInventoryDragDropOp);
-		Op->SourceSlotIndex = InSlotIndex;
-		Op->bFromBackpack = bInFromBackpack;
-		Op->Item = InItem;
-		Op->Construct();
-		return Op;
-	}
-
-	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override
-	{
-		FLinearColor Color = UMistLandInventoryComponent::GetColorValue(Item.Color);
-		Color.A = 0.8f;
-
-		return SNew(SBox).WidthOverride(50).HeightOverride(50)
-			[
-				SNew(SBorder)
-				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-				.BorderBackgroundColor(Color)
-				.Padding(4)
-				[
-					SNew(STextBlock)
-					.Text(FText::FromString(FString::Printf(TEXT("x%d"), Item.Count)))
-					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
-					.ColorAndOpacity(FLinearColor::White)
-					.Justification(ETextJustify::Center)
-				]
-			];
-	}
-};
-
 void SDraggableSlot::Construct(const FArguments& InArgs)
 {
 	Item = InArgs._Item;
@@ -67,37 +25,25 @@ void SDraggableSlot::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SButton)
-		.ButtonStyle(FAppStyle::Get(), "NoBorder")
-		.OnClicked_Lambda([this]()
-		{
-			if (Owner)
-			{
-				Owner->OnSlotClicked(SlotIndex);
-			}
-			return FReply::Handled();
-		})
+		SNew(SBox)
+		.WidthOverride(60)
+		.HeightOverride(60)
 		[
-			SNew(SBox)
-			.WidthOverride(60)
-			.HeightOverride(60)
+			SNew(SBorder)
+			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+			.BorderBackgroundColor(BorderColor)
+			.Padding(4)
 			[
-				SNew(SBorder)
-				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-				.BorderBackgroundColor(BorderColor)
-				.Padding(4)
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
-					[
-						SNew(STextBlock)
-						.Text(FText::FromString(DisplayText))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
-						.ColorAndOpacity(FLinearColor::White)
-						.ShadowOffset(FVector2D(1, 1))
-						.ShadowColorAndOpacity(FLinearColor::Black)
-						.Justification(ETextJustify::Center)
-					]
+					SNew(STextBlock)
+					.Text(FText::FromString(DisplayText))
+					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+					.ColorAndOpacity(FLinearColor::White)
+					.ShadowOffset(FVector2D(1, 1))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+					.Justification(ETextJustify::Center)
 				]
 			]
 		]
@@ -106,20 +52,45 @@ void SDraggableSlot::Construct(const FArguments& InArgs)
 
 FReply SDraggableSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
-	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && Item.IsValid())
+	// Always capture to prevent camera movement
+	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
 	{
-		return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
+		if (Item.IsValid())
+		{
+			// Start drag detection
+			return FReply::Handled().CaptureMouse(SharedThis(this)).DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
+		}
+		else
+		{
+			// Empty slot - just capture to prevent camera move
+			return FReply::Handled();
+		}
 	}
-	return FReply::Unhandled();
+	return FReply::Handled();
+}
+
+FReply SDraggableSlot::OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+	{
+		if (Item.IsValid() && Owner)
+		{
+			// Click without drag = use item
+			Owner->OnSlotClicked(SlotIndex);
+		}
+		return FReply::Handled().ReleaseMouseCapture();
+	}
+	return FReply::Handled();
 }
 
 FReply SDraggableSlot::OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
-	if (!Item.IsValid()) return FReply::Unhandled();
+	if (!Item.IsValid()) return FReply::Handled();
 
 	UE_LOG(LogTemp, Log, TEXT("Drag started: slot %d"), SlotIndex);
-	TSharedRef<FInventoryDragDropOp> Op = FInventoryDragDropOp::New(SlotIndex, bIsBackpack, Item);
-	return FReply::Handled().BeginDragDrop(Op);
+	
+	// For now just log, drop will be added later
+	return FReply::Handled();
 }
 
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
