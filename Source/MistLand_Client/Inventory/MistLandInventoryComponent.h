@@ -22,6 +22,23 @@ enum class EItemType : uint8
 	Material
 };
 
+UENUM(BlueprintType)
+enum class EEquipSlot : uint8
+{
+	None = 0,
+	Weapon,      // Arma principal (visual)
+	OffHand,     // Escudo/secundaria
+	Helmet,
+	Chest,
+	Gloves,
+	Legs,
+	Boots,
+	Ring1,
+	Ring2,
+	Necklace,
+	Cape
+};
+
 USTRUCT(BlueprintType)
 struct FInventoryItem
 {
@@ -49,9 +66,11 @@ struct FInventoryItem
 	EItemType ItemType = EItemType::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EEquipSlot EquipSlot = EEquipSlot::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemName;
 
-	// Recycle
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 RecyclType = 0;
 
@@ -61,6 +80,7 @@ struct FInventoryItem
 	bool IsValid() const { return ItemId > 0 && Count > 0; }
 	bool IsEmpty() const { return !IsValid(); }
 	bool CanRecycle() const { return RecyclType > 0 && RecyclGet > 0; }
+	bool IsWeapon() const { return EquipSlot == EEquipSlot::Weapon; }
 };
 
 USTRUCT(BlueprintType)
@@ -79,6 +99,8 @@ struct FRecycleReward
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponEquipped, const FInventoryItem&, Weapon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWeaponUnequipped);
 
 UCLASS(ClassGroup=(MistLand), meta=(BlueprintSpawnableComponent))
 class MISTLAND_CLIENT_API UMistLandInventoryComponent : public UActorComponent
@@ -90,6 +112,12 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category="Inventory")
 	FOnInventoryChanged OnInventoryChanged;
+
+	UPROPERTY(BlueprintAssignable, Category="Inventory")
+	FOnWeaponEquipped OnWeaponEquipped;
+
+	UPROPERTY(BlueprintAssignable, Category="Inventory")
+	FOnWeaponUnequipped OnWeaponUnequipped;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	TArray<FInventoryItem> BagSlots;
@@ -112,12 +140,11 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	int64 CoinBind = 0;
 
-	// Recycle list
 	UPROPERTY(BlueprintReadOnly, Category="Inventory")
 	TArray<int32> RecycleSlotIndices;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
+	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, EEquipSlot EquipSlot = EEquipSlot::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool RemoveFromBag(int32 SlotIndex, int32 Count);
@@ -132,10 +159,16 @@ public:
 	bool MoveStorageToBag(int32 StorageIndex);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool EquipItem(int32 BagIndex, int32 EquipSlot);
+	bool EquipItem(int32 BagIndex);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool UnequipItem(int32 EquipSlot);
+	bool UnequipItem(EEquipSlot Slot);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	FInventoryItem GetEquippedItem(EEquipSlot Slot) const;
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	FInventoryItem GetEquippedWeapon() const;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	TArray<FInventoryItem> GetItemsByTab(EItemTab Tab) const;
@@ -149,7 +182,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	FInventoryItem GetItem(int32 SlotIndex) const;
 
-	// Recycle
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool AddToRecycle(int32 SlotIndex);
 
@@ -165,6 +197,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool ExecuteRecycle();
 
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	static FString GetSlotName(EEquipSlot Slot);
+
 protected:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
@@ -173,4 +208,6 @@ private:
 	static constexpr int32 DefaultBagSlots = 100;
 	static constexpr int32 DefaultStorageSlots = 20;
 	static constexpr int32 EquipmentSlotCount = 11;
+
+	int32 GetSlotIndex(EEquipSlot Slot) const;
 };
