@@ -11,6 +11,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Animation/AnimSequence.h"
 #include "MistLand_Client.h"
 
 AMistLand_ClientCharacter::AMistLand_ClientCharacter()
@@ -77,25 +78,19 @@ void AMistLand_ClientCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 		UE_LOG(LogMistLand_Client, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
 
-	// Direct key bind for crouch (no Input Action needed)
+	// Direct key bind for crouch
 	PlayerInputComponent->BindKey(EKeys::C, IE_Pressed, this, &AMistLand_ClientCharacter::OnCrouchPressed);
 }
 
 void AMistLand_ClientCharacter::Move(const FInputActionValue& Value)
 {
-	// input is a Vector2D
 	FVector2D MovementVector = Value.Get<FVector2D>();
-
-	// route the input
 	DoMove(MovementVector.X, MovementVector.Y);
 }
 
 void AMistLand_ClientCharacter::Look(const FInputActionValue& Value)
 {
-	// input is a Vector2D
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
-
-	// route the input
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
 }
 
@@ -104,10 +99,22 @@ void AMistLand_ClientCharacter::OnCrouchPressed()
 	if (bIsCrouched)
 	{
 		UnCrouch();
+
+		// Stop the test animation when standing up
+		if (GetMesh())
+		{
+			GetMesh()->Stop();
+		}
 	}
 	else
 	{
 		Crouch();
+
+		// Play crouch idle animation for testing
+		if (CrouchIdleAnim && GetMesh())
+		{
+			GetMesh()->PlayAnimation(CrouchIdleAnim, true);
+		}
 	}
 }
 
@@ -115,17 +122,12 @@ void AMistLand_ClientCharacter::DoMove(float Right, float Forward)
 {
 	if (GetController() != nullptr)
 	{
-		// find out which way is forward
 		const FRotator Rotation = GetController()->GetControlRotation();
 		const FRotator YawRotation(0, Rotation.Yaw, 0);
 
-		// get forward vector
 		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-
-		// get right vector 
 		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
-		// add movement 
 		AddMovementInput(ForwardDirection, Forward);
 		AddMovementInput(RightDirection, Right);
 	}
@@ -135,7 +137,6 @@ void AMistLand_ClientCharacter::DoLook(float Yaw, float Pitch)
 {
 	if (GetController() != nullptr)
 	{
-		// add yaw and pitch input to controller
 		AddControllerYawInput(Yaw);
 		AddControllerPitchInput(Pitch);
 	}
@@ -143,12 +144,10 @@ void AMistLand_ClientCharacter::DoLook(float Yaw, float Pitch)
 
 void AMistLand_ClientCharacter::DoJumpStart()
 {
-	// signal the character to jump
 	Jump();
 }
 
 void AMistLand_ClientCharacter::DoJumpEnd()
 {
-	// signal the character to stop jumping
 	StopJumping();
 }
