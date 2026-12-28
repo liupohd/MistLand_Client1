@@ -11,24 +11,49 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SBox)
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Center)
+		SNew(SHorizontalBox)
+		// Left panel - Mochila
+		+ SHorizontalBox::Slot().AutoWidth().Padding(20, 0, 10, 0).VAlign(VAlign_Center)
 		[
-			SNew(SBorder)
-			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-			.Padding(20)
+			SNew(SBox).WidthOverride(280).HeightOverride(500)
 			[
-				SNew(SBox)
-				.WidthOverride(450)
-				.HeightOverride(550)
+				SNew(SBorder)
+				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+				.Padding(15)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					[
+						SNew(STextBlock)
+						.Text(FText::FromString(TEXT("MOCHILA")))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 16))
+						.Justification(ETextJustify::Center)
+					]
+					+ SVerticalBox::Slot().FillHeight(1)
+					[
+						SNew(SBorder).Padding(5)
+						[
+							SAssignNew(BackpackList, SVerticalBox)
+						]
+					]
+				]
+			]
+		]
+		// Right panel - Inventario
+		+ SHorizontalBox::Slot().AutoWidth().Padding(10, 0, 20, 0).VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(400).HeightOverride(550)
+			[
+				SNew(SBorder)
+				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+				.Padding(15)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(TEXT("INVENTARIO")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 18))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 16))
 						.Justification(ETextJustify::Center)
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
@@ -53,15 +78,14 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 						]
 						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
 						[
-							SNew(SButton).Text(FText::FromString(TEXT("Material"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Material)
+							SNew(SButton).Text(FText::FromString(TEXT("Mat"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Material)
 						]
 					]
 					+ SVerticalBox::Slot().FillHeight(1).Padding(0, 0, 0, 10)
 					[
-						SNew(SBorder)
-						.Padding(5)
+						SNew(SBorder).Padding(5)
 						[
-							SAssignNew(ItemList, SVerticalBox)
+							SAssignNew(InventoryList, SVerticalBox)
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight()
@@ -88,16 +112,15 @@ void SMistLandInventory::Refresh()
 		GoldText->SetText(FText::FromString(FString::Printf(TEXT("Gold: %lld | Coin: %lld"), Inventory->Gold, Inventory->Coin)));
 	}
 
-	RebuildList();
+	RebuildInventoryList();
+	RebuildBackpackList();
 }
 
-void SMistLandInventory::RebuildList()
+void SMistLandInventory::RebuildInventoryList()
 {
-	if (!ItemList.IsValid() || !Inventory) return;
+	if (!InventoryList.IsValid() || !Inventory) return;
 
-	ItemList->ClearChildren();
-
-	TArray<FInventoryItem> Items = Inventory->GetItemsByTab(CurrentTab);
+	InventoryList->ClearChildren();
 
 	for (int32 i = 0; i < Inventory->BagSlots.Num(); ++i)
 	{
@@ -114,33 +137,75 @@ void SMistLandInventory::RebuildList()
 		}
 		if (!bShow) continue;
 
-		FString BindStr = Item.bBind ? TEXT(" [Bind]") : TEXT("");
-		FString Text = FString::Printf(TEXT("%s  x%d%s"), *Item.ItemName, Item.Count, *BindStr);
+		FString BindStr = Item.bBind ? TEXT(" [B]") : TEXT("");
+		FString Text = FString::Printf(TEXT("%s x%d%s"), *Item.ItemName, Item.Count, *BindStr);
 
-		ItemList->AddSlot().AutoHeight().Padding(2)
+		InventoryList->AddSlot().AutoHeight().Padding(2)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(SBorder).Padding(5)
+				SNew(SBorder).Padding(4)
 				[
 					SNew(STextBlock).Text(FText::FromString(Text))
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
 			[
-				SNew(SButton)
-				.Text(FText::FromString(TEXT("Usar")))
-				.OnClicked(this, &SMistLandInventory::OnUseClicked, i)
+				SNew(SButton).Text(FText::FromString(TEXT("Usar"))).OnClicked(this, &SMistLandInventory::OnUseClicked, i)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
+			[
+				SNew(SButton).Text(FText::FromString(TEXT("->"))).OnClicked(this, &SMistLandInventory::OnMoveToBackpackClicked, i)
 			]
 		];
 	}
 
-	if (ItemList->NumSlots() == 0)
+	if (InventoryList->NumSlots() == 0)
 	{
-		ItemList->AddSlot().AutoHeight()
+		InventoryList->AddSlot().AutoHeight()
 		[
 			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)")))
+		];
+	}
+}
+
+void SMistLandInventory::RebuildBackpackList()
+{
+	if (!BackpackList.IsValid() || !Inventory) return;
+
+	BackpackList->ClearChildren();
+
+	for (int32 i = 0; i < Inventory->StorageSlots.Num(); ++i)
+	{
+		const FInventoryItem& Item = Inventory->StorageSlots[i];
+		if (!Item.IsValid()) continue;
+
+		FString BindStr = Item.bBind ? TEXT(" [B]") : TEXT("");
+		FString Text = FString::Printf(TEXT("%s x%d%s"), *Item.ItemName, Item.Count, *BindStr);
+
+		BackpackList->AddSlot().AutoHeight().Padding(2)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1)
+			[
+				SNew(SBorder).Padding(4)
+				[
+					SNew(STextBlock).Text(FText::FromString(Text))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
+			[
+				SNew(SButton).Text(FText::FromString(TEXT("<-"))).OnClicked(this, &SMistLandInventory::OnMoveToInventoryClicked, i)
+			]
+		];
+	}
+
+	if (BackpackList->NumSlots() == 0)
+	{
+		BackpackList->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazia)")))
 		];
 	}
 }
@@ -162,6 +227,26 @@ FReply SMistLandInventory::OnUseClicked(int32 SlotIndex)
 	if (Inventory)
 	{
 		Inventory->UseItem(SlotIndex);
+		Refresh();
+	}
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnMoveToBackpackClicked(int32 SlotIndex)
+{
+	if (Inventory)
+	{
+		Inventory->MoveBagToStorage(SlotIndex);
+		Refresh();
+	}
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnMoveToInventoryClicked(int32 SlotIndex)
+{
+	if (Inventory)
+	{
+		Inventory->MoveStorageToBag(SlotIndex);
 		Refresh();
 	}
 	return FReply::Handled();

@@ -16,12 +16,21 @@ public:
 
 private:
 	UMistLandInventoryComponent* Inventory = nullptr;
-	TSharedPtr<class SVerticalBox> ItemList;
+	
+	// Right panel - main inventory
+	TSharedPtr<class SVerticalBox> InventoryList;
 	TSharedPtr<class STextBlock> GoldText;
 	EItemTab CurrentTab = EItemTab::All;
+
+	// Left panel - backpack (mochila)
+	TSharedPtr<class SVerticalBox> BackpackList;
 
 	FReply OnCloseClicked();
 	FReply OnTabClicked(EItemTab Tab);
 	FReply OnUseClicked(int32 SlotIndex);
-	void RebuildList();
+	FReply OnMoveToBackpackClicked(int32 SlotIndex);
+	FReply OnMoveToInventoryClicked(int32 SlotIndex);
+	
+	void RebuildInventoryList();
+	void RebuildBackpackList();
 };
