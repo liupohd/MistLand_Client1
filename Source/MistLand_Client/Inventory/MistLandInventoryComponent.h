@@ -13,6 +13,15 @@ enum class EItemTab : uint8
 	Material
 };
 
+UENUM(BlueprintType)
+enum class EItemType : uint8
+{
+	None,
+	Equipment,
+	Consumable,
+	Material
+};
+
 USTRUCT(BlueprintType)
 struct FInventoryItem
 {
@@ -36,9 +45,17 @@ struct FInventoryItem
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 GoldPrice = 0;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EItemType ItemType = EItemType::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString ItemName;
+
 	bool IsValid() const { return ItemId > 0 && Count > 0; }
 	bool IsEmpty() const { return !IsValid(); }
 };
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
 
 UCLASS(ClassGroup=(MistLand), meta=(BlueprintSpawnableComponent))
 class MISTLAND_CLIENT_API UMistLandInventoryComponent : public UActorComponent
@@ -47,6 +64,9 @@ class MISTLAND_CLIENT_API UMistLandInventoryComponent : public UActorComponent
 
 public:
 	UMistLandInventoryComponent();
+
+	UPROPERTY(BlueprintAssignable, Category="Inventory")
+	FOnInventoryChanged OnInventoryChanged;
 
 	// Bag
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
@@ -75,10 +95,13 @@ public:
 
 	// Functions
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false);
+	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, const FString& Name = TEXT(""));
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool RemoveFromBag(int32 SlotIndex, int32 Count);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool UseItem(int32 SlotIndex);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool MoveBagToStorage(int32 BagIndex);
@@ -101,6 +124,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	int32 FindStackableSlot(int32 ItemId, bool bBind) const;
 
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	FInventoryItem GetItem(int32 SlotIndex) const;
+
 protected:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
@@ -109,5 +135,4 @@ private:
 	static constexpr int32 DefaultBagSlots = 100;
 	static constexpr int32 DefaultStorageSlots = 20;
 	static constexpr int32 EquipmentSlotCount = 11;
-	static constexpr int32 MaxSlots = 750;
 };
