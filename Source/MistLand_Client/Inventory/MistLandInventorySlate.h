@@ -14,6 +14,9 @@ public:
 	void Construct(const FArguments& InArgs);
 	void Refresh();
 
+	// Public for drag widget
+	FReply OnSlotClicked(int32 SlotIndex);
+
 private:
 	UMistLandInventoryComponent* Inventory = nullptr;
 	
@@ -43,7 +46,6 @@ private:
 	FReply OnAddToRecycleClicked(int32 SlotIndex);
 	FReply OnExecuteRecycleClicked();
 	FReply OnUnequipClicked(EEquipSlot Slot);
-	FReply OnSlotClicked(int32 SlotIndex);
 	
 	// Drag & Drop handlers
 	FReply OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack);
