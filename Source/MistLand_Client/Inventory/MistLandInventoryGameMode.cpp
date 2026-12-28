@@ -67,24 +67,24 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		}
 	}
 
-	// Consumables
-	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, EEquipSlot::None, EItemColor::Green, TEXT("Pocao de HP"), 0, 0);
-	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, EEquipSlot::None, EItemColor::Blue, TEXT("Pocao de MP"), 0, 0);
+	// Consumables (stack 99)
+	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, EEquipSlot::None, EItemColor::Green, 99, TEXT("Pocao de HP"), 0, 0);
+	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, EEquipSlot::None, EItemColor::Blue, 99, TEXT("Pocao de MP"), 0, 0);
 	
-	// Weapons
-	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Green, TEXT("Espada de Ferro"), 1, 5);
-	CurrentInventory->AddToBag(2002, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Blue, TEXT("Arco de Caca"), 1, 3);
-	CurrentInventory->AddToBag(2006, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Purple, TEXT("Lamina Sombria"), 2, 15);
-	CurrentInventory->AddToBag(2007, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Orange, TEXT("Machado Lendario"), 3, 25);
+	// Weapons (stack 1)
+	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Green, 1, TEXT("Espada de Ferro"), 1, 5);
+	CurrentInventory->AddToBag(2002, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Blue, 1, TEXT("Arco de Caca"), 1, 3);
+	CurrentInventory->AddToBag(2006, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Purple, 1, TEXT("Lamina Sombria"), 2, 15);
+	CurrentInventory->AddToBag(2007, 1, false, EItemType::Equipment, EEquipSlot::Weapon, EItemColor::Orange, 1, TEXT("Machado Lendario"), 3, 25);
 	
-	// Armor
-	CurrentInventory->AddToBag(2003, 1, false, EItemType::Equipment, EEquipSlot::Chest, EItemColor::Green, TEXT("Armadura de Couro"), 1, 3);
-	CurrentInventory->AddToBag(2004, 1, false, EItemType::Equipment, EEquipSlot::Helmet, EItemColor::Blue, TEXT("Elmo de Ferro"), 1, 2);
-	CurrentInventory->AddToBag(2005, 1, false, EItemType::Equipment, EEquipSlot::Ring1, EItemColor::Purple, TEXT("Anel Magico"), 2, 10);
-	CurrentInventory->AddToBag(2008, 1, false, EItemType::Equipment, EEquipSlot::Cape, EItemColor::Red, TEXT("Capa de Fogo"), 4, 50);
+	// Armor (stack 1)
+	CurrentInventory->AddToBag(2003, 1, false, EItemType::Equipment, EEquipSlot::Chest, EItemColor::Green, 1, TEXT("Armadura de Couro"), 1, 3);
+	CurrentInventory->AddToBag(2004, 1, false, EItemType::Equipment, EEquipSlot::Helmet, EItemColor::Blue, 1, TEXT("Elmo de Ferro"), 1, 2);
+	CurrentInventory->AddToBag(2005, 1, false, EItemType::Equipment, EEquipSlot::Ring1, EItemColor::Purple, 1, TEXT("Anel Magico"), 2, 10);
+	CurrentInventory->AddToBag(2008, 1, false, EItemType::Equipment, EEquipSlot::Cape, EItemColor::Red, 1, TEXT("Capa de Fogo"), 4, 50);
 	
-	// Materials
-	CurrentInventory->AddToBag(3001, 20, false, EItemType::Material, EEquipSlot::None, EItemColor::Green, TEXT("Minerio de Ferro"), 0, 0);
+	// Materials (stack 999)
+	CurrentInventory->AddToBag(3001, 150, false, EItemType::Material, EEquipSlot::None, EItemColor::Green, 99, TEXT("Minerio de Ferro"), 0, 0);
 	
 	CurrentInventory->Gold = 1000;
 	CurrentInventory->Coin = 500;

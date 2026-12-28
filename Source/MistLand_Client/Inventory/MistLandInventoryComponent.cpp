@@ -81,32 +81,58 @@ FLinearColor UMistLandInventoryComponent::GetColorValue(EItemColor Color)
 	}
 }
 
-bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, EEquipSlot EquipSlot, EItemColor Color, const FString& Name, int32 RecyclType, int32 RecyclGet)
+bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, EEquipSlot EquipSlot, EItemColor Color, int32 StackLimit, const FString& Name, int32 RecyclType, int32 RecyclGet)
 {
 	if (ItemId <= 0 || Count <= 0) return false;
 
-	int32 StackSlot = FindStackableSlot(ItemId, bBind);
-	if (StackSlot >= 0)
+	int32 Remaining = Count;
+	bool bAddedAny = false;
+
+	// Try to stack with existing items
+	while (Remaining > 0)
 	{
-		BagSlots[StackSlot].Count += Count;
-		OnInventoryChanged.Broadcast();
-		return true;
+		int32 StackSlot = FindStackableSlot(ItemId, bBind, Remaining);
+		if (StackSlot >= 0)
+		{
+			int32 Space = BagSlots[StackSlot].GetStackSpace();
+			int32 ToAdd = FMath::Min(Remaining, Space);
+			BagSlots[StackSlot].Count += ToAdd;
+			Remaining -= ToAdd;
+			bAddedAny = true;
+		}
+		else
+		{
+			break;
+		}
 	}
 
-	int32 EmptySlot = FindEmptyBagSlot();
-	if (EmptySlot < 0) return false;
+	// Create new slots for remaining
+	while (Remaining > 0)
+	{
+		int32 EmptySlot = FindEmptyBagSlot();
+		if (EmptySlot < 0) break;
 
-	BagSlots[EmptySlot].ItemId = ItemId;
-	BagSlots[EmptySlot].Count = Count;
-	BagSlots[EmptySlot].bBind = bBind;
-	BagSlots[EmptySlot].ItemType = Type;
-	BagSlots[EmptySlot].EquipSlot = EquipSlot;
-	BagSlots[EmptySlot].Color = Color;
-	BagSlots[EmptySlot].ItemName = Name.IsEmpty() ? FString::Printf(TEXT("Item %d"), ItemId) : Name;
-	BagSlots[EmptySlot].RecyclType = RecyclType;
-	BagSlots[EmptySlot].RecyclGet = RecyclGet;
-	OnInventoryChanged.Broadcast();
-	return true;
+		int32 ToAdd = FMath::Min(Remaining, StackLimit);
+		BagSlots[EmptySlot].ItemId = ItemId;
+		BagSlots[EmptySlot].Count = ToAdd;
+		BagSlots[EmptySlot].StackLimit = StackLimit;
+		BagSlots[EmptySlot].bBind = bBind;
+		BagSlots[EmptySlot].ItemType = Type;
+		BagSlots[EmptySlot].EquipSlot = EquipSlot;
+		BagSlots[EmptySlot].Color = Color;
+		BagSlots[EmptySlot].ItemName = Name.IsEmpty() ? FString::Printf(TEXT("Item %d"), ItemId) : Name;
+		BagSlots[EmptySlot].RecyclType = RecyclType;
+		BagSlots[EmptySlot].RecyclGet = RecyclGet;
+		Remaining -= ToAdd;
+		bAddedAny = true;
+	}
+
+	if (bAddedAny)
+	{
+		OnInventoryChanged.Broadcast();
+	}
+
+	return bAddedAny;
 }
 
 bool UMistLandInventoryComponent::RemoveFromBag(int32 SlotIndex, int32 Count)
@@ -308,13 +334,16 @@ int32 UMistLandInventoryComponent::FindEmptyBagSlot() const
 	return -1;
 }
 
-int32 UMistLandInventoryComponent::FindStackableSlot(int32 ItemId, bool bBind) const
+int32 UMistLandInventoryComponent::FindStackableSlot(int32 ItemId, bool bBind, int32 Amount) const
 {
 	for (int32 i = 0; i < BagSlots.Num(); ++i)
 	{
 		if (BagSlots[i].ItemId == ItemId && BagSlots[i].bBind == bBind && BagSlots[i].Count > 0)
 		{
-			return i;
+			if (BagSlots[i].GetStackSpace() >= Amount || BagSlots[i].GetStackSpace() > 0)
+			{
+				return i;
+			}
 		}
 	}
 	return -1;
@@ -416,7 +445,7 @@ bool UMistLandInventoryComponent::ExecuteRecycle()
 		}
 		else
 		{
-			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, EEquipSlot::None, EItemColor::Green, Reward.ItemName);
+			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, EEquipSlot::None, EItemColor::Green, 99, Reward.ItemName);
 			UE_LOG(LogTemp, Log, TEXT("Received %s x%d"), *Reward.ItemName, Reward.Count);
 		}
 	}

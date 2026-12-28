@@ -26,12 +26,12 @@ UENUM(BlueprintType)
 enum class EItemColor : uint8
 {
 	None = 0,
-	Green = 1,   // Verde
-	Blue = 2,    // Azul
-	Purple = 3,  // Roxo
-	Orange = 4,  // Laranja
-	Red = 5,     // Vermelho
-	Pink = 6     // Rosa
+	Green = 1,
+	Blue = 2,
+	Purple = 3,
+	Orange = 4,
+	Red = 5,
+	Pink = 6
 };
 
 UENUM(BlueprintType)
@@ -61,6 +61,9 @@ struct FInventoryItem
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 Count = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 StackLimit = 99;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bBind = false;
@@ -96,6 +99,8 @@ struct FInventoryItem
 	bool IsEmpty() const { return !IsValid(); }
 	bool CanRecycle() const { return RecyclType > 0 && RecyclGet > 0; }
 	bool IsWeapon() const { return EquipSlot == EEquipSlot::Weapon; }
+	bool CanStack(int32 Amount) const { return Count + Amount <= StackLimit; }
+	int32 GetStackSpace() const { return StackLimit - Count; }
 };
 
 USTRUCT(BlueprintType)
@@ -159,7 +164,7 @@ public:
 	TArray<int32> RecycleSlotIndices;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, EEquipSlot EquipSlot = EEquipSlot::None, EItemColor Color = EItemColor::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
+	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, EEquipSlot EquipSlot = EEquipSlot::None, EItemColor Color = EItemColor::None, int32 StackLimit = 99, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool RemoveFromBag(int32 SlotIndex, int32 Count);
@@ -195,7 +200,7 @@ public:
 	int32 FindEmptyBagSlot() const;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	int32 FindStackableSlot(int32 ItemId, bool bBind) const;
+	int32 FindStackableSlot(int32 ItemId, bool bBind, int32 Amount) const;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	FInventoryItem GetItem(int32 SlotIndex) const;
