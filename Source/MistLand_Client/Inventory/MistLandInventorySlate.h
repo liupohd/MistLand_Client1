@@ -18,7 +18,10 @@ private:
 	UMistLandInventoryComponent* Inventory = nullptr;
 	TSharedPtr<class SVerticalBox> ItemList;
 	TSharedPtr<class STextBlock> GoldText;
+	EItemTab CurrentTab = EItemTab::All;
 
 	FReply OnCloseClicked();
+	FReply OnTabClicked(EItemTab Tab);
+	FReply OnUseClicked(int32 SlotIndex);
 	void RebuildList();
 };

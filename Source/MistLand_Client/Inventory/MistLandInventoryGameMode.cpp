@@ -48,7 +48,6 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		Pawn->AddInstanceComponent(Input);
 	}
 
-	// Register with central subsystem
 	if (UGameInstance* GI = UGameplayStatics::GetGameInstance(this))
 	{
 		if (UMistLandSubsystem* Subsystem = GI->GetSubsystem<UMistLandSubsystem>())
@@ -57,10 +56,11 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		}
 	}
 
-	// Test items
-	CurrentInventory->AddToBag(1001, 10);
-	CurrentInventory->AddToBag(1002, 5, true);
-	CurrentInventory->AddToBag(2001, 1);
+	// Test items with types
+	CurrentInventory->AddToBag(1001, 10, false, EItemType::Consumable, TEXT("Pocao de HP"));
+	CurrentInventory->AddToBag(1002, 5, true, EItemType::Consumable, TEXT("Pocao de MP"));
+	CurrentInventory->AddToBag(2001, 1, false, EItemType::Equipment, TEXT("Espada de Ferro"));
+	CurrentInventory->AddToBag(3001, 20, false, EItemType::Material, TEXT("Minerio de Ferro"));
 	CurrentInventory->Gold = 1000;
 	CurrentInventory->Coin = 500;
 
@@ -69,7 +69,7 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		InventoryHUD->SetInventory(CurrentInventory);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Inventory ready and registered. Press I to open."));
+	UE_LOG(LogTemp, Log, TEXT("Inventory ready. Press I to open."));
 }
 
 void AMistLandInventoryGameMode::ToggleInventory()

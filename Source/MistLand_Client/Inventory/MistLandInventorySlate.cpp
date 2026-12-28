@@ -20,8 +20,8 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 			.Padding(20)
 			[
 				SNew(SBox)
-				.WidthOverride(400)
-				.HeightOverride(500)
+				.WidthOverride(450)
+				.HeightOverride(550)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
@@ -31,10 +31,30 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 18))
 						.Justification(ETextJustify::Center)
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
 					[
 						SAssignNew(GoldText, STextBlock)
 						.Text(FText::FromString(TEXT("Gold: 0")))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						[
+							SNew(SButton).Text(FText::FromString(TEXT("Todos"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::All)
+						]
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						[
+							SNew(SButton).Text(FText::FromString(TEXT("Equip"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Equipment)
+						]
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						[
+							SNew(SButton).Text(FText::FromString(TEXT("Consum"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Consumable)
+						]
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						[
+							SNew(SButton).Text(FText::FromString(TEXT("Material"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Material)
+						]
 					]
 					+ SVerticalBox::Slot().FillHeight(1).Padding(0, 0, 0, 10)
 					[
@@ -77,21 +97,41 @@ void SMistLandInventory::RebuildList()
 
 	ItemList->ClearChildren();
 
+	TArray<FInventoryItem> Items = Inventory->GetItemsByTab(CurrentTab);
+
 	for (int32 i = 0; i < Inventory->BagSlots.Num(); ++i)
 	{
 		const FInventoryItem& Item = Inventory->BagSlots[i];
 		if (!Item.IsValid()) continue;
 
+		bool bShow = false;
+		switch (CurrentTab)
+		{
+		case EItemTab::All: bShow = true; break;
+		case EItemTab::Equipment: bShow = Item.ItemType == EItemType::Equipment; break;
+		case EItemTab::Consumable: bShow = Item.ItemType == EItemType::Consumable; break;
+		case EItemTab::Material: bShow = Item.ItemType == EItemType::Material; break;
+		}
+		if (!bShow) continue;
+
 		FString BindStr = Item.bBind ? TEXT(" [Bind]") : TEXT("");
-		FString Text = FString::Printf(TEXT("ID:%d  x%d%s"), Item.ItemId, Item.Count, *BindStr);
+		FString Text = FString::Printf(TEXT("%s  x%d%s"), *Item.ItemName, Item.Count, *BindStr);
 
 		ItemList->AddSlot().AutoHeight().Padding(2)
 		[
-			SNew(SBorder)
-			.Padding(5)
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(STextBlock)
-				.Text(FText::FromString(Text))
+				SNew(SBorder).Padding(5)
+				[
+					SNew(STextBlock).Text(FText::FromString(Text))
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
+			[
+				SNew(SButton)
+				.Text(FText::FromString(TEXT("Usar")))
+				.OnClicked(this, &SMistLandInventory::OnUseClicked, i)
 			]
 		];
 	}
@@ -100,13 +140,29 @@ void SMistLandInventory::RebuildList()
 	{
 		ItemList->AddSlot().AutoHeight()
 		[
-			SNew(STextBlock)
-			.Text(FText::FromString(TEXT("(Vazio)")))
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)")))
 		];
 	}
 }
 
 FReply SMistLandInventory::OnCloseClicked()
 {
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnTabClicked(EItemTab Tab)
+{
+	CurrentTab = Tab;
+	Refresh();
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnUseClicked(int32 SlotIndex)
+{
+	if (Inventory)
+	{
+		Inventory->UseItem(SlotIndex);
+		Refresh();
+	}
 	return FReply::Handled();
 }
