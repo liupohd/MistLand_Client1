@@ -51,8 +51,31 @@ struct FInventoryItem
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemName;
 
+	// Recycle
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 RecyclType = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 RecyclGet = 0;
+
 	bool IsValid() const { return ItemId > 0 && Count > 0; }
 	bool IsEmpty() const { return !IsValid(); }
+	bool CanRecycle() const { return RecyclType > 0 && RecyclGet > 0; }
+};
+
+USTRUCT(BlueprintType)
+struct FRecycleReward
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 ItemId = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 Count = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString ItemName;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInventoryChanged);
@@ -68,19 +91,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="Inventory")
 	FOnInventoryChanged OnInventoryChanged;
 
-	// Bag
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	TArray<FInventoryItem> BagSlots;
 
-	// Storage
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	TArray<FInventoryItem> StorageSlots;
 
-	// Equipment (11 slots)
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	TArray<FInventoryItem> EquipmentSlots;
 
-	// Currencies
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	int64 Gold = 0;
 
@@ -93,9 +112,12 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	int64 CoinBind = 0;
 
-	// Functions
+	// Recycle list
+	UPROPERTY(BlueprintReadOnly, Category="Inventory")
+	TArray<int32> RecycleSlotIndices;
+
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, const FString& Name = TEXT(""));
+	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool RemoveFromBag(int32 SlotIndex, int32 Count);
@@ -126,6 +148,22 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	FInventoryItem GetItem(int32 SlotIndex) const;
+
+	// Recycle
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool AddToRecycle(int32 SlotIndex);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool RemoveFromRecycle(int32 SlotIndex);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void ClearRecycleList();
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	TArray<FRecycleReward> GetRecyclePreview() const;
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool ExecuteRecycle();
 
 protected:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
