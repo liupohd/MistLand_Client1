@@ -6,6 +6,49 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/SToolTip.h"
+#include "Widgets/Layout/SOverlay.h"
+
+// Simple drag drop operation
+class FInventoryDragDropOp : public FDragDropOperation
+{
+public:
+	DRAG_DROP_OPERATOR_TYPE(FInventoryDragDropOp, FDragDropOperation)
+
+	int32 SourceSlotIndex = -1;
+	bool bFromBackpack = false;
+	FInventoryItem Item;
+
+	static TSharedRef<FInventoryDragDropOp> New(int32 SlotIndex, bool bFromBackpack, const FInventoryItem& Item)
+	{
+		TSharedRef<FInventoryDragDropOp> Op = MakeShareable(new FInventoryDragDropOp);
+		Op->SourceSlotIndex = SlotIndex;
+		Op->bFromBackpack = bFromBackpack;
+		Op->Item = Item;
+		Op->Construct();
+		return Op;
+	}
+
+	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override
+	{
+		FLinearColor Color = UMistLandInventoryComponent::GetColorValue(Item.Color);
+		Color.A = 0.8f;
+
+		return SNew(SBox).WidthOverride(50).HeightOverride(50)
+			[
+				SNew(SBorder)
+				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+				.BorderBackgroundColor(Color)
+				.Padding(4)
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(FString::Printf(TEXT("x%d"), Item.Count)))
+					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+					.ColorAndOpacity(FLinearColor::White)
+					.Justification(ETextJustify::Center)
+				]
+			];
+	}
+};
 
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 {
@@ -249,8 +292,6 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 	{
 		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
 		BorderColor.A = 0.9f;
-		
-		// Show count only, name in tooltip
 		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
 	}
 
@@ -283,7 +324,65 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 			]
 		];
 
-	return SlotButton;
+	// Wrap with drag detection
+	TSharedRef<SWidget> DragWidget = SNew(SBox)
+		.OnDragDetected_Lambda([this, SlotIndex, bIsBackpack](const FGeometry& Geo, const FPointerEvent& Event)
+		{
+			return OnSlotDragDetected(Geo, Event, SlotIndex, bIsBackpack);
+		})
+		[
+			SlotButton
+		];
+
+	return DragWidget;
+}
+
+FReply SMistLandInventory::OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack)
+{
+	if (!Inventory) return FReply::Unhandled();
+
+	const TArray<FInventoryItem>& Slots = bFromBackpack ? Inventory->StorageSlots : Inventory->BagSlots;
+	if (!Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex].IsEmpty())
+	{
+		return FReply::Unhandled();
+	}
+
+	TSharedRef<FInventoryDragDropOp> Op = FInventoryDragDropOp::New(SlotIndex, bFromBackpack, Slots[SlotIndex]);
+	return FReply::Handled().BeginDragDrop(Op);
+}
+
+bool SMistLandInventory::OnSlotDragOver(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent)
+{
+	return DragDropEvent.GetOperationAs<FInventoryDragDropOp>().IsValid();
+}
+
+FReply SMistLandInventory::OnSlotDrop(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent, int32 TargetSlotIndex, bool bToBackpack)
+{
+	TSharedPtr<FInventoryDragDropOp> Op = DragDropEvent.GetOperationAs<FInventoryDragDropOp>();
+	if (!Op || !Inventory) return FReply::Unhandled();
+
+	// Same location, ignore
+	if (Op->bFromBackpack == bToBackpack && Op->SourceSlotIndex == TargetSlotIndex)
+	{
+		return FReply::Handled();
+	}
+
+	if (Op->bFromBackpack && !bToBackpack)
+	{
+		// Backpack -> Inventory
+		Inventory->MoveStorageToBag(Op->SourceSlotIndex);
+		UE_LOG(LogTemp, Log, TEXT("Moved from backpack to inventory"));
+	}
+	else if (!Op->bFromBackpack && bToBackpack)
+	{
+		// Inventory -> Backpack
+		Inventory->MoveBagToStorage(Op->SourceSlotIndex);
+		UE_LOG(LogTemp, Log, TEXT("Moved from inventory to backpack"));
+	}
+	// Same container swap would need additional logic
+
+	Refresh();
+	return FReply::Handled();
 }
 
 void SMistLandInventory::Refresh()
@@ -342,7 +441,7 @@ void SMistLandInventory::RebuildInventoryGrid()
 			{
 				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
-					CreateSlotWidget(FilteredItems[Index].Value, FilteredItems[Index].Key)
+					CreateSlotWidget(FilteredItems[Index].Value, FilteredItems[Index].Key, false)
 				];
 			}
 			else
@@ -555,6 +654,8 @@ FReply SMistLandInventory::OnSlotClicked(int32 SlotIndex)
 	}
 	else
 	{
+		// Visual feedback
+		UE_LOG(LogTemp, Warning, TEXT(">>> SLOT CLICKED: %d"), SlotIndex);
 		Inventory->UseItem(SlotIndex);
 	}
 	
