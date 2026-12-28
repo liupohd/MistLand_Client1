@@ -14,8 +14,9 @@ public:
 	void Construct(const FArguments& InArgs);
 	void Refresh();
 
-	// Public for drag widget
+	// Public for slot widget
 	FReply OnSlotClicked(int32 SlotIndex);
+	void ShowContextMenu(int32 SlotIndex, const FGeometry& Geometry, const FPointerEvent& MouseEvent);
 
 private:
 	UMistLandInventoryComponent* Inventory = nullptr;
@@ -25,9 +26,11 @@ private:
 	TSharedPtr<class SVerticalBox> BackpackList;
 	TSharedPtr<class SVerticalBox> RecyclePreviewList;
 	TSharedPtr<class SVerticalBox> EquippedList;
+	TSharedPtr<class SBorder> ContextMenu;
 	EItemTab CurrentTab = EItemTab::All;
 	EItemColor CurrentColorFilter = EItemColor::None;
 	bool bRecycleMode = false;
+	int32 ContextMenuSlotIndex = -1;
 
 	static constexpr int32 GridColumns = 6;
 	static constexpr float SlotSize = 60.f;
@@ -36,26 +39,31 @@ private:
 	FReply OnTabClicked(EItemTab Tab);
 	FReply OnColorFilterClicked(EItemColor Color);
 	FReply OnUseClicked(int32 SlotIndex);
+	FReply OnEquipClicked(int32 SlotIndex);
 	FReply OnMoveToBackpackClicked(int32 SlotIndex);
 	FReply OnMoveToInventoryClicked(int32 SlotIndex);
 	FReply OnRecycleModeClicked();
 	FReply OnAddToRecycleClicked(int32 SlotIndex);
 	FReply OnExecuteRecycleClicked();
 	FReply OnUnequipClicked(EEquipSlot Slot);
+	FReply OnContextMenuUse();
+	FReply OnContextMenuEquip();
+	FReply OnContextMenuClose();
 	
 	void RebuildInventoryGrid();
 	void RebuildBackpackList();
 	void RebuildRecyclePreview();
 	void RebuildEquippedList();
+	void HideContextMenu();
 	
 	TSharedRef<SWidget> CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack = false);
 };
 
-// Draggable slot widget
-class SDraggableSlot : public SCompoundWidget
+// Slot widget with tooltip and context menu
+class SInventorySlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SDraggableSlot) {}
+	SLATE_BEGIN_ARGS(SInventorySlot) {}
 		SLATE_ARGUMENT(FInventoryItem, Item)
 		SLATE_ARGUMENT(int32, SlotIndex)
 		SLATE_ARGUMENT(bool, bIsBackpack)
@@ -66,7 +74,6 @@ public:
 
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
-	virtual FReply OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 
 private:
 	FInventoryItem Item;
