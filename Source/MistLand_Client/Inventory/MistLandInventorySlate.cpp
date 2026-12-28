@@ -6,6 +6,9 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SToolTip.h"
 
+static int32 LastClickedSlot = -1;
+static float ClickFlashTimer = 0.f;
+
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 {
 	FString TooltipText = FString::Printf(TEXT("%s\n"), *Item.ItemName);
@@ -244,11 +247,21 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 	FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
 	FString DisplayText = TEXT("");
 	
+	// Flash effect for recently clicked slot
+	bool bIsFlashing = (SlotIndex == LastClickedSlot);
+	
 	if (Item.IsValid())
 	{
 		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
 		BorderColor.A = 0.9f;
 		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
+	}
+	
+	// Make flashing slot brighter
+	if (bIsFlashing)
+	{
+		BorderColor = FLinearColor::White;
+		BorderColor.A = 0.95f;
 	}
 
 	return SNew(SButton)
@@ -271,7 +284,7 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 						SNew(STextBlock)
 						.Text(FText::FromString(DisplayText))
 						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
-						.ColorAndOpacity(FLinearColor::White)
+						.ColorAndOpacity(bIsFlashing ? FLinearColor::Black : FLinearColor::White)
 						.ShadowOffset(FVector2D(1, 1))
 						.ShadowColorAndOpacity(FLinearColor::Black)
 						.Justification(ETextJustify::Center)
@@ -537,6 +550,10 @@ FReply SMistLandInventory::OnSlotClicked(int32 SlotIndex)
 {
 	if (!Inventory) return FReply::Handled();
 
+	// Visual feedback
+	LastClickedSlot = SlotIndex;
+	UE_LOG(LogTemp, Warning, TEXT(">>> SLOT CLICKED: %d"), SlotIndex);
+
 	if (bRecycleMode)
 	{
 		if (Inventory->RecycleSlotIndices.Contains(SlotIndex))
@@ -550,7 +567,6 @@ FReply SMistLandInventory::OnSlotClicked(int32 SlotIndex)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT(">>> SLOT CLICKED: %d"), SlotIndex);
 		Inventory->UseItem(SlotIndex);
 	}
 	
