@@ -23,10 +23,12 @@ private:
 	TSharedPtr<class SVerticalBox> RecyclePreviewList;
 	TSharedPtr<class SVerticalBox> EquippedList;
 	EItemTab CurrentTab = EItemTab::All;
+	EItemColor CurrentColorFilter = EItemColor::None;
 	bool bRecycleMode = false;
 
 	FReply OnCloseClicked();
 	FReply OnTabClicked(EItemTab Tab);
+	FReply OnColorFilterClicked(EItemColor Color);
 	FReply OnUseClicked(int32 SlotIndex);
 	FReply OnMoveToBackpackClicked(int32 SlotIndex);
 	FReply OnMoveToInventoryClicked(int32 SlotIndex);
