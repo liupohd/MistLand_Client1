@@ -29,7 +29,7 @@ void UMistLandInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
 	DOREPLIFETIME(UMistLandInventoryComponent, CoinBind);
 }
 
-bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, const FString& Name)
+bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, const FString& Name, int32 RecyclType, int32 RecyclGet)
 {
 	if (ItemId <= 0 || Count <= 0) return false;
 
@@ -49,6 +49,8 @@ bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind
 	BagSlots[EmptySlot].bBind = bBind;
 	BagSlots[EmptySlot].ItemType = Type;
 	BagSlots[EmptySlot].ItemName = Name.IsEmpty() ? FString::Printf(TEXT("Item %d"), ItemId) : Name;
+	BagSlots[EmptySlot].RecyclType = RecyclType;
+	BagSlots[EmptySlot].RecyclGet = RecyclGet;
 	OnInventoryChanged.Broadcast();
 	return true;
 }
@@ -75,7 +77,6 @@ bool UMistLandInventoryComponent::UseItem(int32 SlotIndex)
 
 	const FInventoryItem& Item = BagSlots[SlotIndex];
 	
-	// Basic use logic - can be expanded per item type
 	switch (Item.ItemType)
 	{
 	case EItemType::Consumable:
@@ -84,7 +85,6 @@ bool UMistLandInventoryComponent::UseItem(int32 SlotIndex)
 		return true;
 	case EItemType::Equipment:
 		UE_LOG(LogTemp, Log, TEXT("Equipped: %s"), *Item.ItemName);
-		// TODO: find proper equipment slot
 		return EquipItem(SlotIndex, 0);
 	default:
 		UE_LOG(LogTemp, Log, TEXT("Cannot use item: %s"), *Item.ItemName);
@@ -217,4 +217,106 @@ FInventoryItem UMistLandInventoryComponent::GetItem(int32 SlotIndex) const
 		return BagSlots[SlotIndex];
 	}
 	return FInventoryItem();
+}
+
+// Recycle
+bool UMistLandInventoryComponent::AddToRecycle(int32 SlotIndex)
+{
+	if (!BagSlots.IsValidIndex(SlotIndex)) return false;
+	if (BagSlots[SlotIndex].IsEmpty()) return false;
+	if (!BagSlots[SlotIndex].CanRecycle()) return false;
+	if (RecycleSlotIndices.Contains(SlotIndex)) return false;
+
+	RecycleSlotIndices.Add(SlotIndex);
+	UE_LOG(LogTemp, Log, TEXT("Added to recycle: %s"), *BagSlots[SlotIndex].ItemName);
+	return true;
+}
+
+bool UMistLandInventoryComponent::RemoveFromRecycle(int32 SlotIndex)
+{
+	int32 Index = RecycleSlotIndices.Find(SlotIndex);
+	if (Index == INDEX_NONE) return false;
+
+	RecycleSlotIndices.RemoveAt(Index);
+	return true;
+}
+
+void UMistLandInventoryComponent::ClearRecycleList()
+{
+	RecycleSlotIndices.Empty();
+}
+
+TArray<FRecycleReward> UMistLandInventoryComponent::GetRecyclePreview() const
+{
+	TArray<FRecycleReward> Rewards;
+	TMap<int32, int32> RewardMap; // ItemId -> Count
+
+	for (int32 SlotIndex : RecycleSlotIndices)
+	{
+		if (!BagSlots.IsValidIndex(SlotIndex)) continue;
+		const FInventoryItem& Item = BagSlots[SlotIndex];
+		if (!Item.CanRecycle()) continue;
+
+		// RecyclType 6 = renown (special currency)
+		// Other types = return item based on type
+		int32 RewardItemId = Item.RecyclType == 6 ? 9001 : (1000 + Item.RecyclType); // Placeholder mapping
+		int32 RewardCount = Item.RecyclGet * Item.Count;
+
+		if (RewardMap.Contains(RewardItemId))
+		{
+			RewardMap[RewardItemId] += RewardCount;
+		}
+		else
+		{
+			RewardMap.Add(RewardItemId, RewardCount);
+		}
+	}
+
+	for (const auto& Pair : RewardMap)
+	{
+		FRecycleReward Reward;
+		Reward.ItemId = Pair.Key;
+		Reward.Count = Pair.Value;
+		Reward.ItemName = Pair.Key == 9001 ? TEXT("Renown") : FString::Printf(TEXT("Material %d"), Pair.Key);
+		Rewards.Add(Reward);
+	}
+
+	return Rewards;
+}
+
+bool UMistLandInventoryComponent::ExecuteRecycle()
+{
+	if (RecycleSlotIndices.Num() == 0) return false;
+
+	TArray<FRecycleReward> Rewards = GetRecyclePreview();
+
+	// Remove items (from highest index to lowest to avoid index shifting)
+	RecycleSlotIndices.Sort([](int32 A, int32 B) { return A > B; });
+	for (int32 SlotIndex : RecycleSlotIndices)
+	{
+		if (BagSlots.IsValidIndex(SlotIndex))
+		{
+			UE_LOG(LogTemp, Log, TEXT("Recycled: %s"), *BagSlots[SlotIndex].ItemName);
+			BagSlots[SlotIndex] = FInventoryItem();
+		}
+	}
+
+	// Add rewards
+	for (const FRecycleReward& Reward : Rewards)
+	{
+		if (Reward.ItemId == 9001)
+		{
+			Coin += Reward.Count; // Renown as coin for now
+			UE_LOG(LogTemp, Log, TEXT("Received %d Renown"), Reward.Count);
+		}
+		else
+		{
+			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, Reward.ItemName);
+			UE_LOG(LogTemp, Log, TEXT("Received %s x%d"), *Reward.ItemName, Reward.Count);
+		}
+	}
+
+	ClearRecycleList();
+	OnInventoryChanged.Broadcast();
+	return true;
 }
