@@ -36,6 +36,11 @@ AMistLand_ClientCharacter::AMistLand_ClientCharacter()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 
+	// Enable crouch
+	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
+	GetCharacterMovement()->SetCrouchedHalfHeight(40.f);
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 300.f;
+
 	// Create a camera boom (pulls in towards the player if there is a collision)
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -66,6 +71,12 @@ void AMistLand_ClientCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMistLand_ClientCharacter::Look);
+
+		// Crouch
+		if (CrouchAction)
+		{
+			EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AMistLand_ClientCharacter::CrouchToggle);
+		}
 	}
 	else
 	{
@@ -89,6 +100,18 @@ void AMistLand_ClientCharacter::Look(const FInputActionValue& Value)
 
 	// route the input
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
+}
+
+void AMistLand_ClientCharacter::CrouchToggle(const FInputActionValue& Value)
+{
+	if (bIsCrouched)
+	{
+		UnCrouch();
+	}
+	else
+	{
+		Crouch();
+	}
 }
 
 void AMistLand_ClientCharacter::DoMove(float Right, float Forward)
