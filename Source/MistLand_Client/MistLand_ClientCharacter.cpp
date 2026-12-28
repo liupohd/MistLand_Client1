@@ -71,17 +71,14 @@ void AMistLand_ClientCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMistLand_ClientCharacter::Look);
-
-		// Crouch
-		if (CrouchAction)
-		{
-			EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AMistLand_ClientCharacter::CrouchToggle);
-		}
 	}
 	else
 	{
 		UE_LOG(LogMistLand_Client, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
+
+	// Direct key bind for crouch (no Input Action needed)
+	PlayerInputComponent->BindKey(EKeys::C, IE_Pressed, this, &AMistLand_ClientCharacter::OnCrouchPressed);
 }
 
 void AMistLand_ClientCharacter::Move(const FInputActionValue& Value)
@@ -102,7 +99,7 @@ void AMistLand_ClientCharacter::Look(const FInputActionValue& Value)
 	DoLook(LookAxisVector.X, LookAxisVector.Y);
 }
 
-void AMistLand_ClientCharacter::CrouchToggle(const FInputActionValue& Value)
+void AMistLand_ClientCharacter::OnCrouchPressed()
 {
 	if (bIsCrouched)
 	{

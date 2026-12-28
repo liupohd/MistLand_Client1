@@ -50,10 +50,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MouseLookAction;
 
-	/** Crouch Input Action */
-	UPROPERTY(EditAnywhere, Category="Input")
-	UInputAction* CrouchAction;
-
 public:
 
 	/** Constructor */
@@ -72,8 +68,8 @@ protected:
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
 
-	/** Called for crouch input */
-	void CrouchToggle(const FInputActionValue& Value);
+	/** Toggle crouch on key press */
+	void OnCrouchPressed();
 
 public:
 
