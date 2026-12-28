@@ -11,27 +11,30 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SHorizontalBox)
-		// Left panel - Mochila
-		+ SHorizontalBox::Slot().AutoWidth().Padding(20, 0, 10, 0).VAlign(VAlign_Center)
+		SNew(SOverlay)
+		// Left panel - Mochila (anchored to left)
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Center)
+		.Padding(30, 0, 0, 0)
 		[
-			SNew(SBox).WidthOverride(280).HeightOverride(500)
+			SNew(SBox).WidthOverride(350).HeightOverride(600)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-				.Padding(15)
+				.Padding(20)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 15)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(TEXT("MOCHILA")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 16))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 20))
 						.Justification(ETextJustify::Center)
 					]
 					+ SVerticalBox::Slot().FillHeight(1)
 					[
-						SNew(SBorder).Padding(5)
+						SNew(SBorder).Padding(8)
 						[
 							SAssignNew(BackpackList, SVerticalBox)
 						]
@@ -39,51 +42,55 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Right panel - Inventario
-		+ SHorizontalBox::Slot().AutoWidth().Padding(10, 0, 20, 0).VAlign(VAlign_Center)
+		// Right panel - Inventario (anchored to right)
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Center)
+		.Padding(0, 0, 30, 0)
 		[
-			SNew(SBox).WidthOverride(400).HeightOverride(550)
+			SNew(SBox).WidthOverride(450).HeightOverride(650)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-				.Padding(15)
+				.Padding(20)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 15)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(TEXT("INVENTARIO")))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 16))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 20))
 						.Justification(ETextJustify::Center)
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 					[
 						SAssignNew(GoldText, STextBlock)
 						.Text(FText::FromString(TEXT("Gold: 0")))
+						.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
 						[
 							SNew(SButton).Text(FText::FromString(TEXT("Todos"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::All)
 						]
-						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
 						[
 							SNew(SButton).Text(FText::FromString(TEXT("Equip"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Equipment)
 						]
-						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
 						[
 							SNew(SButton).Text(FText::FromString(TEXT("Consum"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Consumable)
 						]
-						+ SHorizontalBox::Slot().FillWidth(1).Padding(2)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
 						[
 							SNew(SButton).Text(FText::FromString(TEXT("Mat"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Material)
 						]
 					]
-					+ SVerticalBox::Slot().FillHeight(1).Padding(0, 0, 0, 10)
+					+ SVerticalBox::Slot().FillHeight(1).Padding(0, 0, 0, 12)
 					[
-						SNew(SBorder).Padding(5)
+						SNew(SBorder).Padding(8)
 						[
 							SAssignNew(InventoryList, SVerticalBox)
 						]
@@ -140,21 +147,23 @@ void SMistLandInventory::RebuildInventoryList()
 		FString BindStr = Item.bBind ? TEXT(" [B]") : TEXT("");
 		FString Text = FString::Printf(TEXT("%s x%d%s"), *Item.ItemName, Item.Count, *BindStr);
 
-		InventoryList->AddSlot().AutoHeight().Padding(2)
+		InventoryList->AddSlot().AutoHeight().Padding(3)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(SBorder).Padding(4)
+				SNew(SBorder).Padding(6)
 				[
-					SNew(STextBlock).Text(FText::FromString(Text))
+					SNew(STextBlock)
+					.Text(FText::FromString(Text))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 			[
 				SNew(SButton).Text(FText::FromString(TEXT("Usar"))).OnClicked(this, &SMistLandInventory::OnUseClicked, i)
 			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 			[
 				SNew(SButton).Text(FText::FromString(TEXT("->"))).OnClicked(this, &SMistLandInventory::OnMoveToBackpackClicked, i)
 			]
@@ -165,7 +174,7 @@ void SMistLandInventory::RebuildInventoryList()
 	{
 		InventoryList->AddSlot().AutoHeight()
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)")))
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazio)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 		];
 	}
 }
@@ -184,17 +193,19 @@ void SMistLandInventory::RebuildBackpackList()
 		FString BindStr = Item.bBind ? TEXT(" [B]") : TEXT("");
 		FString Text = FString::Printf(TEXT("%s x%d%s"), *Item.ItemName, Item.Count, *BindStr);
 
-		BackpackList->AddSlot().AutoHeight().Padding(2)
+		BackpackList->AddSlot().AutoHeight().Padding(3)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(SBorder).Padding(4)
+				SNew(SBorder).Padding(6)
 				[
-					SNew(STextBlock).Text(FText::FromString(Text))
+					SNew(STextBlock)
+					.Text(FText::FromString(Text))
+					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 				]
 			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(3, 0, 0, 0)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 			[
 				SNew(SButton).Text(FText::FromString(TEXT("<-"))).OnClicked(this, &SMistLandInventory::OnMoveToInventoryClicked, i)
 			]
@@ -205,7 +216,7 @@ void SMistLandInventory::RebuildBackpackList()
 	{
 		BackpackList->AddSlot().AutoHeight()
 		[
-			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazia)")))
+			SNew(STextBlock).Text(FText::FromString(TEXT("(Vazia)"))).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 		];
 	}
 }
