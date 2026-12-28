@@ -26,5 +26,5 @@ private:
 	bool bInventoryOpen = false;
 
 	UPROPERTY()
-	UMistLandInventoryComponent* Inventory;
+	TObjectPtr<UMistLandInventoryComponent> Inventory;
 };
