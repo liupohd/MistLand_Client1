@@ -68,13 +68,12 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SOverlay)
-		// Mochila (esquerda)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Center)
 		.Padding(20, 0, 0, 0)
 		[
-			SNew(SBox).WidthOverride(380).HeightOverride(600)
+			SNew(SBox).WidthOverride(400).HeightOverride(600)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
@@ -98,12 +97,11 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Equipados (centro)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(280).HeightOverride(480)
+			SNew(SBox).WidthOverride(300).HeightOverride(500)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
@@ -127,13 +125,12 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Inventario (direita) - GRID
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Center)
 		.Padding(0, 0, 20, 0)
 		[
-			SNew(SBox).WidthOverride(480).HeightOverride(700)
+			SNew(SBox).WidthOverride(520).HeightOverride(720)
 			[
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
@@ -153,7 +150,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 						.Text(FText::FromString(TEXT("Gold: 0")))
 						.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
 					]
-					// Type tabs
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 					[
 						SNew(SHorizontalBox)
@@ -174,7 +170,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SNew(SButton).Text(FText::FromString(TEXT("Mat"))).OnClicked(this, &SMistLandInventory::OnTabClicked, EItemTab::Material)
 						]
 					]
-					// Color filter
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)
 					[
 						SNew(SHorizontalBox)
@@ -207,7 +202,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SNew(SButton).Text(FText::FromString(TEXT("Rs"))).OnClicked(this, &SMistLandInventory::OnColorFilterClicked, EItemColor::Pink)
 						]
 					]
-					// GRID
 					+ SVerticalBox::Slot().FillHeight(1).Padding(0, 0, 0, 6)
 					[
 						SNew(SBorder).Padding(3)
@@ -215,7 +209,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SAssignNew(InventoryList, SVerticalBox)
 						]
 					]
-					// Recycle preview
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 					[
 						SNew(SBorder).Padding(2)
@@ -223,7 +216,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SAssignNew(RecyclePreviewList, SVerticalBox)
 						]
 					]
-					// Buttons
 					+ SVerticalBox::Slot().AutoHeight()
 					[
 						SNew(SHorizontalBox)
@@ -250,20 +242,16 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 
 TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack)
 {
-	FLinearColor BorderColor = FLinearColor(0.15f, 0.15f, 0.15f, 0.9f);
-	FLinearColor TextColor = FLinearColor::White;
+	FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
 	FString DisplayText = TEXT("");
 	
 	if (Item.IsValid())
 	{
 		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
-		BorderColor.A = 0.8f;
-		TextColor = FLinearColor::White;
+		BorderColor.A = 0.9f;
 		
-		// Short name for slot
-		FString ShortName = Item.ItemName.Left(6);
-		if (Item.ItemName.Len() > 6) ShortName += TEXT("..");
-		DisplayText = FString::Printf(TEXT("%s\nx%d"), *ShortName, Item.Count);
+		// Show count only, name in tooltip
+		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
 	}
 
 	TSharedRef<SButton> SlotButton = SNew(SButton)
@@ -278,15 +266,17 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 				SNew(SBorder)
 				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
 				.BorderBackgroundColor(BorderColor)
-				.Padding(2)
+				.Padding(4)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Center)
+					+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(DisplayText))
-						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 9))
-						.ColorAndOpacity(TextColor)
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+						.ColorAndOpacity(FLinearColor::White)
+						.ShadowOffset(FVector2D(1, 1))
+						.ShadowColorAndOpacity(FLinearColor::Black)
 						.Justification(ETextJustify::Center)
 					]
 				]
@@ -317,14 +307,12 @@ void SMistLandInventory::RebuildInventoryGrid()
 
 	InventoryList->ClearChildren();
 
-	// Collect filtered items
 	TArray<TPair<int32, FInventoryItem>> FilteredItems;
 	for (int32 i = 0; i < Inventory->BagSlots.Num(); ++i)
 	{
 		const FInventoryItem& Item = Inventory->BagSlots[i];
 		if (!Item.IsValid()) continue;
 
-		// Type filter
 		bool bShowType = false;
 		switch (CurrentTab)
 		{
@@ -335,13 +323,11 @@ void SMistLandInventory::RebuildInventoryGrid()
 		}
 		if (!bShowType) continue;
 
-		// Color filter
 		if (CurrentColorFilter != EItemColor::None && Item.Color != CurrentColorFilter) continue;
 
 		FilteredItems.Add(TPair<int32, FInventoryItem>(i, Item));
 	}
 
-	// Build grid rows
 	int32 RowCount = FMath::CeilToInt((float)FilteredItems.Num() / GridColumns);
 	if (RowCount == 0) RowCount = 1;
 
@@ -354,27 +340,26 @@ void SMistLandInventory::RebuildInventoryGrid()
 			int32 Index = Row * GridColumns + Col;
 			if (Index < FilteredItems.Num())
 			{
-				RowBox->AddSlot().AutoWidth().Padding(2)
+				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
 					CreateSlotWidget(FilteredItems[Index].Value, FilteredItems[Index].Key)
 				];
 			}
 			else
 			{
-				// Empty slot
-				RowBox->AddSlot().AutoWidth().Padding(2)
+				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
 					SNew(SBox).WidthOverride(SlotSize).HeightOverride(SlotSize)
 					[
 						SNew(SBorder)
 						.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-						.BorderBackgroundColor(FLinearColor(0.1f, 0.1f, 0.1f, 0.5f))
+						.BorderBackgroundColor(FLinearColor(0.15f, 0.15f, 0.15f, 0.6f))
 					]
 				];
 			}
 		}
 
-		InventoryList->AddSlot().AutoHeight().Padding(0, 1)
+		InventoryList->AddSlot().AutoHeight().Padding(0, 2)
 		[
 			RowBox
 		];
@@ -399,12 +384,12 @@ void SMistLandInventory::RebuildEquippedList()
 		FInventoryItem Item = Inventory->GetEquippedItem(Slot);
 		FString SlotName = UMistLandInventoryComponent::GetSlotName(Slot);
 		FString DisplayText;
-		FLinearColor TextColor = FLinearColor(0.5f, 0.5f, 0.5f);
+		FLinearColor TextColor = FLinearColor(0.6f, 0.6f, 0.6f);
 
 		if (Item.IsValid())
 		{
 			FString WeaponMark = Item.IsWeapon() ? TEXT(" [V]") : TEXT("");
-			DisplayText = FString::Printf(TEXT("%s: %s%s"), *SlotName, *Item.ItemName.Left(12), *WeaponMark);
+			DisplayText = FString::Printf(TEXT("%s: %s%s"), *SlotName, *Item.ItemName.Left(14), *WeaponMark);
 			TextColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
 		}
 		else
@@ -417,7 +402,7 @@ void SMistLandInventory::RebuildEquippedList()
 			[
 				SNew(STextBlock)
 				.Text(FText::FromString(DisplayText))
-				.Font(FCoreStyle::GetDefaultFontStyle("Regular", 11))
+				.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
 				.ColorAndOpacity(TextColor)
 			];
 
@@ -431,7 +416,7 @@ void SMistLandInventory::RebuildEquippedList()
 			];
 		}
 
-		EquippedList->AddSlot().AutoHeight().Padding(1)
+		EquippedList->AddSlot().AutoHeight().Padding(2)
 		[
 			Row
 		];
@@ -444,7 +429,6 @@ void SMistLandInventory::RebuildBackpackList()
 
 	BackpackList->ClearChildren();
 
-	// Grid for backpack too
 	TArray<TPair<int32, FInventoryItem>> Items;
 	for (int32 i = 0; i < Inventory->StorageSlots.Num(); ++i)
 	{
@@ -466,26 +450,26 @@ void SMistLandInventory::RebuildBackpackList()
 			int32 Index = Row * GridColumns + Col;
 			if (Index < Items.Num())
 			{
-				RowBox->AddSlot().AutoWidth().Padding(2)
+				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
 					CreateSlotWidget(Items[Index].Value, Items[Index].Key, true)
 				];
 			}
 			else
 			{
-				RowBox->AddSlot().AutoWidth().Padding(2)
+				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
 					SNew(SBox).WidthOverride(SlotSize).HeightOverride(SlotSize)
 					[
 						SNew(SBorder)
 						.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-						.BorderBackgroundColor(FLinearColor(0.1f, 0.1f, 0.1f, 0.5f))
+						.BorderBackgroundColor(FLinearColor(0.15f, 0.15f, 0.15f, 0.6f))
 					]
 				];
 			}
 		}
 
-		BackpackList->AddSlot().AutoHeight().Padding(0, 1)
+		BackpackList->AddSlot().AutoHeight().Padding(0, 2)
 		[
 			RowBox
 		];
@@ -504,7 +488,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(bRecycleMode ? TEXT("Selecione itens") : TEXT("")))
-			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 10))
+			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 11))
 		];
 		return;
 	}
@@ -513,7 +497,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 	[
 		SNew(STextBlock)
 		.Text(FText::FromString(FString::Printf(TEXT("Reciclando %d:"), Inventory->RecycleSlotIndices.Num())))
-		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 10))
+		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 11))
 	];
 
 	TArray<FRecycleReward> Rewards = Inventory->GetRecyclePreview();
@@ -523,7 +507,7 @@ void SMistLandInventory::RebuildRecyclePreview()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(FString::Printf(TEXT("-> %s x%d"), *Reward.ItemName, Reward.Count)))
-			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 10))
+			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 11))
 		];
 	}
 
