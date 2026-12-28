@@ -29,7 +29,31 @@ void UMistLandInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
 	DOREPLIFETIME(UMistLandInventoryComponent, CoinBind);
 }
 
-bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, const FString& Name, int32 RecyclType, int32 RecyclGet)
+int32 UMistLandInventoryComponent::GetSlotIndex(EEquipSlot Slot) const
+{
+	return static_cast<int32>(Slot) - 1;
+}
+
+FString UMistLandInventoryComponent::GetSlotName(EEquipSlot Slot)
+{
+	switch (Slot)
+	{
+	case EEquipSlot::Weapon: return TEXT("Arma");
+	case EEquipSlot::OffHand: return TEXT("Secundaria");
+	case EEquipSlot::Helmet: return TEXT("Capacete");
+	case EEquipSlot::Chest: return TEXT("Peitoral");
+	case EEquipSlot::Gloves: return TEXT("Luvas");
+	case EEquipSlot::Legs: return TEXT("Calca");
+	case EEquipSlot::Boots: return TEXT("Botas");
+	case EEquipSlot::Ring1: return TEXT("Anel 1");
+	case EEquipSlot::Ring2: return TEXT("Anel 2");
+	case EEquipSlot::Necklace: return TEXT("Colar");
+	case EEquipSlot::Cape: return TEXT("Capa");
+	default: return TEXT("None");
+	}
+}
+
+bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, EEquipSlot EquipSlot, const FString& Name, int32 RecyclType, int32 RecyclGet)
 {
 	if (ItemId <= 0 || Count <= 0) return false;
 
@@ -48,6 +72,7 @@ bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind
 	BagSlots[EmptySlot].Count = Count;
 	BagSlots[EmptySlot].bBind = bBind;
 	BagSlots[EmptySlot].ItemType = Type;
+	BagSlots[EmptySlot].EquipSlot = EquipSlot;
 	BagSlots[EmptySlot].ItemName = Name.IsEmpty() ? FString::Printf(TEXT("Item %d"), ItemId) : Name;
 	BagSlots[EmptySlot].RecyclType = RecyclType;
 	BagSlots[EmptySlot].RecyclGet = RecyclGet;
@@ -84,8 +109,7 @@ bool UMistLandInventoryComponent::UseItem(int32 SlotIndex)
 		RemoveFromBag(SlotIndex, 1);
 		return true;
 	case EItemType::Equipment:
-		UE_LOG(LogTemp, Log, TEXT("Equipped: %s"), *Item.ItemName);
-		return EquipItem(SlotIndex, 0);
+		return EquipItem(SlotIndex);
 	default:
 		UE_LOG(LogTemp, Log, TEXT("Cannot use item: %s"), *Item.ItemName);
 		return false;
@@ -128,39 +152,84 @@ bool UMistLandInventoryComponent::MoveStorageToBag(int32 StorageIndex)
 	return true;
 }
 
-bool UMistLandInventoryComponent::EquipItem(int32 BagIndex, int32 EquipSlot)
+bool UMistLandInventoryComponent::EquipItem(int32 BagIndex)
 {
 	if (!BagSlots.IsValidIndex(BagIndex)) return false;
-	if (!EquipmentSlots.IsValidIndex(EquipSlot)) return false;
 	if (BagSlots[BagIndex].IsEmpty()) return false;
+	if (BagSlots[BagIndex].ItemType != EItemType::Equipment) return false;
+	if (BagSlots[BagIndex].EquipSlot == EEquipSlot::None) return false;
 
-	if (!EquipmentSlots[EquipSlot].IsEmpty())
+	int32 SlotIndex = GetSlotIndex(BagSlots[BagIndex].EquipSlot);
+	if (!EquipmentSlots.IsValidIndex(SlotIndex)) return false;
+
+	bool bWasWeapon = !EquipmentSlots[SlotIndex].IsEmpty() && EquipmentSlots[SlotIndex].IsWeapon();
+
+	// Swap if slot occupied
+	if (!EquipmentSlots[SlotIndex].IsEmpty())
 	{
-		FInventoryItem Temp = EquipmentSlots[EquipSlot];
-		EquipmentSlots[EquipSlot] = BagSlots[BagIndex];
+		FInventoryItem Temp = EquipmentSlots[SlotIndex];
+		EquipmentSlots[SlotIndex] = BagSlots[BagIndex];
 		BagSlots[BagIndex] = Temp;
 	}
 	else
 	{
-		EquipmentSlots[EquipSlot] = BagSlots[BagIndex];
+		EquipmentSlots[SlotIndex] = BagSlots[BagIndex];
 		BagSlots[BagIndex] = FInventoryItem();
 	}
+
+	// Fire weapon event only for main weapon
+	if (EquipmentSlots[SlotIndex].IsWeapon())
+	{
+		OnWeaponEquipped.Broadcast(EquipmentSlots[SlotIndex]);
+		UE_LOG(LogTemp, Log, TEXT("Weapon equipped: %s"), *EquipmentSlots[SlotIndex].ItemName);
+	}
+	else if (bWasWeapon)
+	{
+		OnWeaponUnequipped.Broadcast();
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Equipped %s to %s"), *EquipmentSlots[SlotIndex].ItemName, *GetSlotName(EquipmentSlots[SlotIndex].EquipSlot));
 	OnInventoryChanged.Broadcast();
 	return true;
 }
 
-bool UMistLandInventoryComponent::UnequipItem(int32 EquipSlot)
+bool UMistLandInventoryComponent::UnequipItem(EEquipSlot Slot)
 {
-	if (!EquipmentSlots.IsValidIndex(EquipSlot)) return false;
-	if (EquipmentSlots[EquipSlot].IsEmpty()) return false;
+	int32 SlotIndex = GetSlotIndex(Slot);
+	if (!EquipmentSlots.IsValidIndex(SlotIndex)) return false;
+	if (EquipmentSlots[SlotIndex].IsEmpty()) return false;
 
 	int32 EmptyBag = FindEmptyBagSlot();
 	if (EmptyBag < 0) return false;
 
-	BagSlots[EmptyBag] = EquipmentSlots[EquipSlot];
-	EquipmentSlots[EquipSlot] = FInventoryItem();
+	bool bWasWeapon = EquipmentSlots[SlotIndex].IsWeapon();
+
+	BagSlots[EmptyBag] = EquipmentSlots[SlotIndex];
+	EquipmentSlots[SlotIndex] = FInventoryItem();
+
+	if (bWasWeapon)
+	{
+		OnWeaponUnequipped.Broadcast();
+		UE_LOG(LogTemp, Log, TEXT("Weapon unequipped"));
+	}
+
 	OnInventoryChanged.Broadcast();
 	return true;
+}
+
+FInventoryItem UMistLandInventoryComponent::GetEquippedItem(EEquipSlot Slot) const
+{
+	int32 SlotIndex = GetSlotIndex(Slot);
+	if (EquipmentSlots.IsValidIndex(SlotIndex))
+	{
+		return EquipmentSlots[SlotIndex];
+	}
+	return FInventoryItem();
+}
+
+FInventoryItem UMistLandInventoryComponent::GetEquippedWeapon() const
+{
+	return GetEquippedItem(EEquipSlot::Weapon);
 }
 
 TArray<FInventoryItem> UMistLandInventoryComponent::GetItemsByTab(EItemTab Tab) const
@@ -219,7 +288,6 @@ FInventoryItem UMistLandInventoryComponent::GetItem(int32 SlotIndex) const
 	return FInventoryItem();
 }
 
-// Recycle
 bool UMistLandInventoryComponent::AddToRecycle(int32 SlotIndex)
 {
 	if (!BagSlots.IsValidIndex(SlotIndex)) return false;
@@ -249,7 +317,7 @@ void UMistLandInventoryComponent::ClearRecycleList()
 TArray<FRecycleReward> UMistLandInventoryComponent::GetRecyclePreview() const
 {
 	TArray<FRecycleReward> Rewards;
-	TMap<int32, int32> RewardMap; // ItemId -> Count
+	TMap<int32, int32> RewardMap;
 
 	for (int32 SlotIndex : RecycleSlotIndices)
 	{
@@ -257,9 +325,7 @@ TArray<FRecycleReward> UMistLandInventoryComponent::GetRecyclePreview() const
 		const FInventoryItem& Item = BagSlots[SlotIndex];
 		if (!Item.CanRecycle()) continue;
 
-		// RecyclType 6 = renown (special currency)
-		// Other types = return item based on type
-		int32 RewardItemId = Item.RecyclType == 6 ? 9001 : (1000 + Item.RecyclType); // Placeholder mapping
+		int32 RewardItemId = Item.RecyclType == 6 ? 9001 : (1000 + Item.RecyclType);
 		int32 RewardCount = Item.RecyclGet * Item.Count;
 
 		if (RewardMap.Contains(RewardItemId))
@@ -290,7 +356,6 @@ bool UMistLandInventoryComponent::ExecuteRecycle()
 
 	TArray<FRecycleReward> Rewards = GetRecyclePreview();
 
-	// Remove items (from highest index to lowest to avoid index shifting)
 	RecycleSlotIndices.Sort([](int32 A, int32 B) { return A > B; });
 	for (int32 SlotIndex : RecycleSlotIndices)
 	{
@@ -301,17 +366,16 @@ bool UMistLandInventoryComponent::ExecuteRecycle()
 		}
 	}
 
-	// Add rewards
 	for (const FRecycleReward& Reward : Rewards)
 	{
 		if (Reward.ItemId == 9001)
 		{
-			Coin += Reward.Count; // Renown as coin for now
+			Coin += Reward.Count;
 			UE_LOG(LogTemp, Log, TEXT("Received %d Renown"), Reward.Count);
 		}
 		else
 		{
-			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, Reward.ItemName);
+			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, EEquipSlot::None, Reward.ItemName);
 			UE_LOG(LogTemp, Log, TEXT("Received %s x%d"), *Reward.ItemName, Reward.Count);
 		}
 	}
