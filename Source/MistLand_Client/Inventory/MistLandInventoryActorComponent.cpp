@@ -22,6 +22,10 @@ void UMistLandInventoryActorComponent::BeginPlay()
 	Inventory->RegisterComponent();
 	Pawn->AddInstanceComponent(Inventory);
 
+	// Bind weapon events
+	Inventory->OnWeaponEquipped.AddDynamic(this, &UMistLandInventoryActorComponent::OnWeaponEquipped);
+	Inventory->OnWeaponUnequipped.AddDynamic(this, &UMistLandInventoryActorComponent::OnWeaponUnequipped);
+
 	AddTestItems();
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UMistLandInventoryActorComponent::BindInput);
@@ -83,22 +87,37 @@ void UMistLandInventoryActorComponent::ToggleInventory()
 	}
 }
 
+void UMistLandInventoryActorComponent::OnWeaponEquipped(const FInventoryItem& Weapon)
+{
+	UE_LOG(LogTemp, Warning, TEXT(">>> WEAPON VISUAL: %s equipped!"), *Weapon.ItemName);
+	// TODO: Spawn weapon mesh on character
+}
+
+void UMistLandInventoryActorComponent::OnWeaponUnequipped()
+{
+	UE_LOG(LogTemp, Warning, TEXT(">>> WEAPON VISUAL: unequipped"));
+	// TODO: Remove weapon mesh from character
+}
+
 void UMistLandInventoryActorComponent::AddTestItems()
 {
 	if (!Inventory) return;
 
-	// Consumables (no recycle)
-	Inventory->AddToBag(1001, 10, false, EItemType::Consumable, TEXT("Pocao de HP"), 0, 0);
-	Inventory->AddToBag(1002, 5, true, EItemType::Consumable, TEXT("Pocao de MP"), 0, 0);
+	// Consumables
+	Inventory->AddToBag(1001, 10, false, EItemType::Consumable, EEquipSlot::None, TEXT("Pocao de HP"), 0, 0);
+	Inventory->AddToBag(1002, 5, true, EItemType::Consumable, EEquipSlot::None, TEXT("Pocao de MP"), 0, 0);
 	
-	// Equipment with recycle data
-	// RecyclType 1 = basic material, RecyclGet = amount per item
-	Inventory->AddToBag(2001, 1, false, EItemType::Equipment, TEXT("Espada de Ferro"), 1, 5);
-	Inventory->AddToBag(2002, 1, false, EItemType::Equipment, TEXT("Armadura de Couro"), 1, 3);
-	Inventory->AddToBag(2003, 1, false, EItemType::Equipment, TEXT("Anel Magico"), 2, 10);
+	// Weapons (visual)
+	Inventory->AddToBag(2001, 1, false, EItemType::Equipment, EEquipSlot::Weapon, TEXT("Espada de Ferro"), 1, 5);
+	Inventory->AddToBag(2002, 1, false, EItemType::Equipment, EEquipSlot::Weapon, TEXT("Arco de Caca"), 1, 3);
+	
+	// Armor (no visual)
+	Inventory->AddToBag(2003, 1, false, EItemType::Equipment, EEquipSlot::Chest, TEXT("Armadura de Couro"), 1, 3);
+	Inventory->AddToBag(2004, 1, false, EItemType::Equipment, EEquipSlot::Helmet, TEXT("Elmo de Ferro"), 1, 2);
+	Inventory->AddToBag(2005, 1, false, EItemType::Equipment, EEquipSlot::Ring1, TEXT("Anel Magico"), 2, 10);
 	
 	// Materials
-	Inventory->AddToBag(3001, 20, false, EItemType::Material, TEXT("Minerio de Ferro"), 0, 0);
+	Inventory->AddToBag(3001, 20, false, EItemType::Material, EEquipSlot::None, TEXT("Minerio de Ferro"), 0, 0);
 	
 	Inventory->Gold = 1000;
 	Inventory->Coin = 500;
