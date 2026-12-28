@@ -21,6 +21,7 @@ private:
 	TSharedPtr<class STextBlock> GoldText;
 	TSharedPtr<class SVerticalBox> BackpackList;
 	TSharedPtr<class SVerticalBox> RecyclePreviewList;
+	TSharedPtr<class SVerticalBox> EquippedList;
 	EItemTab CurrentTab = EItemTab::All;
 	bool bRecycleMode = false;
 
@@ -32,8 +33,10 @@ private:
 	FReply OnRecycleModeClicked();
 	FReply OnAddToRecycleClicked(int32 SlotIndex);
 	FReply OnExecuteRecycleClicked();
+	FReply OnUnequipClicked(EEquipSlot Slot);
 	
 	void RebuildInventoryList();
 	void RebuildBackpackList();
 	void RebuildRecyclePreview();
+	void RebuildEquippedList();
 };
