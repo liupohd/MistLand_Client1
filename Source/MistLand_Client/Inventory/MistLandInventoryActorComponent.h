@@ -4,14 +4,10 @@
 #include "Components/ActorComponent.h"
 #include "MistLandInventoryActorComponent.generated.h"
 
-class SMistLandInventory;
 class UMistLandInventoryComponent;
+class SMistLandInventory;
+struct FInventoryItem;
 
-/**
- * Self-contained inventory component that handles input and UI.
- * Add this to any character and press I to open inventory.
- * Does not require a custom GameMode.
- */
 UCLASS(ClassGroup=(MistLand), meta=(BlueprintSpawnableComponent))
 class MISTLAND_CLIENT_API UMistLandInventoryActorComponent : public UActorComponent
 {
@@ -20,16 +16,23 @@ class MISTLAND_CLIENT_API UMistLandInventoryActorComponent : public UActorCompon
 public:
 	UMistLandInventoryActorComponent();
 
+	UPROPERTY(BlueprintReadOnly, Category="Inventory")
+	UMistLandInventoryComponent* Inventory = nullptr;
+
+protected:
 	virtual void BeginPlay() override;
 
 private:
-	UPROPERTY()
-	UMistLandInventoryComponent* Inventory;
-
-	TSharedPtr<SMistLandInventory> InventoryWidget;
-	bool bInventoryOpen = false;
-
 	void BindInput();
 	void ToggleInventory();
 	void AddTestItems();
+
+	UFUNCTION()
+	void OnWeaponEquipped(const FInventoryItem& Weapon);
+
+	UFUNCTION()
+	void OnWeaponUnequipped();
+
+	TSharedPtr<SMistLandInventory> InventoryWidget;
+	bool bInventoryOpen = false;
 };
