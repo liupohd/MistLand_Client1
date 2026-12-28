@@ -17,7 +17,7 @@ public:
 	UMistLandInventoryActorComponent();
 
 	UPROPERTY(BlueprintReadOnly, Category="Inventory")
-	UMistLandInventoryComponent* Inventory = nullptr;
+	TObjectPtr<UMistLandInventoryComponent> Inventory;
 
 protected:
 	virtual void BeginPlay() override;
