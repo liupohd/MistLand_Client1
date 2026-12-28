@@ -14,9 +14,6 @@ public:
 	void Construct(const FArguments& InArgs);
 	void Refresh();
 
-	// Public for drag widget
-	FReply OnSlotClicked(int32 SlotIndex);
-
 private:
 	UMistLandInventoryComponent* Inventory = nullptr;
 	
@@ -28,10 +25,6 @@ private:
 	EItemTab CurrentTab = EItemTab::All;
 	EItemColor CurrentColorFilter = EItemColor::None;
 	bool bRecycleMode = false;
-
-	// Drag & Drop
-	int32 DraggedSlotIndex = -1;
-	bool bDraggingFromBackpack = false;
 
 	static constexpr int32 GridColumns = 6;
 	static constexpr float SlotSize = 60.f;
@@ -46,11 +39,7 @@ private:
 	FReply OnAddToRecycleClicked(int32 SlotIndex);
 	FReply OnExecuteRecycleClicked();
 	FReply OnUnequipClicked(EEquipSlot Slot);
-	
-	// Drag & Drop handlers
-	FReply OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack);
-	bool OnSlotDragOver(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent);
-	FReply OnSlotDrop(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent, int32 TargetSlotIndex, bool bToBackpack);
+	FReply OnSlotClicked(int32 SlotIndex);
 	
 	void RebuildInventoryGrid();
 	void RebuildBackpackList();

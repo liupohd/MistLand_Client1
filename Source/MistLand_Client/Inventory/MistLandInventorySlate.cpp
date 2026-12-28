@@ -6,139 +6,6 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SToolTip.h"
 
-// Simple drag drop operation
-class FInventoryDragDropOp : public FDragDropOperation
-{
-public:
-	DRAG_DROP_OPERATOR_TYPE(FInventoryDragDropOp, FDragDropOperation)
-
-	int32 SourceSlotIndex = -1;
-	bool bFromBackpack = false;
-	FInventoryItem Item;
-
-	static TSharedRef<FInventoryDragDropOp> New(int32 SlotIndex, bool bFromBackpack, const FInventoryItem& InItem)
-	{
-		TSharedRef<FInventoryDragDropOp> Op = MakeShareable(new FInventoryDragDropOp);
-		Op->SourceSlotIndex = SlotIndex;
-		Op->bFromBackpack = bFromBackpack;
-		Op->Item = InItem;
-		Op->Construct();
-		return Op;
-	}
-
-	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override
-	{
-		FLinearColor Color = UMistLandInventoryComponent::GetColorValue(Item.Color);
-		Color.A = 0.8f;
-
-		return SNew(SBox).WidthOverride(50).HeightOverride(50)
-			[
-				SNew(SBorder)
-				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-				.BorderBackgroundColor(Color)
-				.Padding(4)
-				[
-					SNew(STextBlock)
-					.Text(FText::FromString(FString::Printf(TEXT("x%d"), Item.Count)))
-					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
-					.ColorAndOpacity(FLinearColor::White)
-					.Justification(ETextJustify::Center)
-				]
-			];
-	}
-};
-
-// Draggable slot widget
-class SDraggableSlot : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SDraggableSlot) {}
-		SLATE_ARGUMENT(FInventoryItem, Item)
-		SLATE_ARGUMENT(int32, SlotIndex)
-		SLATE_ARGUMENT(bool, bIsBackpack)
-		SLATE_ARGUMENT(SMistLandInventory*, Owner)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs)
-	{
-		Item = InArgs._Item;
-		SlotIndex = InArgs._SlotIndex;
-		bIsBackpack = InArgs._bIsBackpack;
-		Owner = InArgs._Owner;
-
-		FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
-		FString DisplayText = TEXT("");
-		
-		if (Item.IsValid())
-		{
-			BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
-			BorderColor.A = 0.9f;
-			DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
-		}
-
-		ChildSlot
-		[
-			SNew(SButton)
-			.ButtonStyle(FAppStyle::Get(), "NoBorder")
-			.OnClicked_Lambda([this]()
-			{
-				if (Owner)
-				{
-					Owner->OnSlotClicked(SlotIndex);
-				}
-				return FReply::Handled();
-			})
-			[
-				SNew(SBox)
-				.WidthOverride(60)
-				.HeightOverride(60)
-				[
-					SNew(SBorder)
-					.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-					.BorderBackgroundColor(BorderColor)
-					.Padding(4)
-					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
-						[
-							SNew(STextBlock)
-							.Text(FText::FromString(DisplayText))
-							.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
-							.ColorAndOpacity(FLinearColor::White)
-							.ShadowOffset(FVector2D(1, 1))
-							.ShadowColorAndOpacity(FLinearColor::Black)
-							.Justification(ETextJustify::Center)
-						]
-					]
-				]
-			]
-		];
-	}
-
-	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override
-	{
-		if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && Item.IsValid())
-		{
-			return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
-		}
-		return FReply::Unhandled();
-	}
-
-	virtual FReply OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override
-	{
-		if (!Item.IsValid()) return FReply::Unhandled();
-
-		TSharedRef<FInventoryDragDropOp> Op = FInventoryDragDropOp::New(SlotIndex, bIsBackpack, Item);
-		return FReply::Handled().BeginDragDrop(Op);
-	}
-
-private:
-	FInventoryItem Item;
-	int32 SlotIndex = -1;
-	bool bIsBackpack = false;
-	SMistLandInventory* Owner = nullptr;
-};
-
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 {
 	FString TooltipText = FString::Printf(TEXT("%s\n"), *Item.ItemName);
@@ -374,46 +241,44 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 
 TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack)
 {
-	return SNew(SDraggableSlot)
-		.Item(Item)
-		.SlotIndex(SlotIndex)
-		.bIsBackpack(bIsBackpack)
-		.Owner(this);
-}
-
-FReply SMistLandInventory::OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack)
-{
-	return FReply::Unhandled();
-}
-
-bool SMistLandInventory::OnSlotDragOver(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent)
-{
-	return DragDropEvent.GetOperationAs<FInventoryDragDropOp>().IsValid();
-}
-
-FReply SMistLandInventory::OnSlotDrop(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent, int32 TargetSlotIndex, bool bToBackpack)
-{
-	TSharedPtr<FInventoryDragDropOp> Op = DragDropEvent.GetOperationAs<FInventoryDragDropOp>();
-	if (!Op || !Inventory) return FReply::Unhandled();
-
-	if (Op->bFromBackpack == bToBackpack && Op->SourceSlotIndex == TargetSlotIndex)
+	FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
+	FString DisplayText = TEXT("");
+	
+	if (Item.IsValid())
 	{
-		return FReply::Handled();
+		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
+		BorderColor.A = 0.9f;
+		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
 	}
 
-	if (Op->bFromBackpack && !bToBackpack)
-	{
-		Inventory->MoveStorageToBag(Op->SourceSlotIndex);
-		UE_LOG(LogTemp, Log, TEXT("Moved from backpack to inventory"));
-	}
-	else if (!Op->bFromBackpack && bToBackpack)
-	{
-		Inventory->MoveBagToStorage(Op->SourceSlotIndex);
-		UE_LOG(LogTemp, Log, TEXT("Moved from inventory to backpack"));
-	}
-
-	Refresh();
-	return FReply::Handled();
+	return SNew(SButton)
+		.ButtonStyle(FAppStyle::Get(), "NoBorder")
+		.OnClicked(this, &SMistLandInventory::OnSlotClicked, SlotIndex)
+		.ToolTip(Item.IsValid() ? MakeItemTooltip(Item) : TSharedPtr<SToolTip>())
+		[
+			SNew(SBox)
+			.WidthOverride(SlotSize)
+			.HeightOverride(SlotSize)
+			[
+				SNew(SBorder)
+				.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+				.BorderBackgroundColor(BorderColor)
+				.Padding(4)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
+					[
+						SNew(STextBlock)
+						.Text(FText::FromString(DisplayText))
+						.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+						.ColorAndOpacity(FLinearColor::White)
+						.ShadowOffset(FVector2D(1, 1))
+						.ShadowColorAndOpacity(FLinearColor::Black)
+						.Justification(ETextJustify::Center)
+					]
+				]
+			]
+		];
 }
 
 void SMistLandInventory::Refresh()
@@ -472,7 +337,7 @@ void SMistLandInventory::RebuildInventoryGrid()
 			{
 				RowBox->AddSlot().AutoWidth().Padding(3)
 				[
-					CreateSlotWidget(FilteredItems[Index].Value, FilteredItems[Index].Key, false)
+					CreateSlotWidget(FilteredItems[Index].Value, FilteredItems[Index].Key)
 				];
 			}
 			else
