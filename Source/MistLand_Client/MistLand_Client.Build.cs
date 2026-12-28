@@ -27,6 +27,8 @@ public class MistLand_Client : ModuleRules
 
 		PublicIncludePaths.AddRange(new string[] {
 			"MistLand_Client",
+			"MistLand_Client/Core",
+			"MistLand_Client/Inventory",
 			"MistLand_Client/Variant_Platforming",
 			"MistLand_Client/Variant_Platforming/Animation",
 			"MistLand_Client/Variant_Combat",
@@ -39,8 +41,7 @@ public class MistLand_Client : ModuleRules
 			"MistLand_Client/Variant_SideScrolling/AI",
 			"MistLand_Client/Variant_SideScrolling/Gameplay",
 			"MistLand_Client/Variant_SideScrolling/Interfaces",
-			"MistLand_Client/Variant_SideScrolling/UI",
-			"MistLand_Client/Inventory"
+			"MistLand_Client/Variant_SideScrolling/UI"
 		});
 	}
 }

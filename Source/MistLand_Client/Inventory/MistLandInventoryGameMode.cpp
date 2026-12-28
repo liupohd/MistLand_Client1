@@ -2,7 +2,9 @@
 #include "MistLandInventoryComponent.h"
 #include "MistLandInventoryHUD.h"
 #include "MistLandInventoryInput.h"
+#include "MistLandSubsystem.h"
 #include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
 
 AMistLandInventoryGameMode::AMistLandInventoryGameMode()
 {
@@ -46,6 +48,15 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		Pawn->AddInstanceComponent(Input);
 	}
 
+	// Register with central subsystem
+	if (UGameInstance* GI = UGameplayStatics::GetGameInstance(this))
+	{
+		if (UMistLandSubsystem* Subsystem = GI->GetSubsystem<UMistLandSubsystem>())
+		{
+			Subsystem->SetInventory(CurrentInventory);
+		}
+	}
+
 	// Test items
 	CurrentInventory->AddToBag(1001, 10);
 	CurrentInventory->AddToBag(1002, 5, true);
@@ -58,7 +69,7 @@ void AMistLandInventoryGameMode::SetupInventoryForPawn(APawn* Pawn)
 		InventoryHUD->SetInventory(CurrentInventory);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Inventory ready. Press I to open."));
+	UE_LOG(LogTemp, Log, TEXT("Inventory ready and registered. Press I to open."));
 }
 
 void AMistLandInventoryGameMode::ToggleInventory()
