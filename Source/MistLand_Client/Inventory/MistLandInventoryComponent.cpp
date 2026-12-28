@@ -9,6 +9,11 @@ UMistLandInventoryComponent::UMistLandInventoryComponent()
 	BagSlots.SetNum(DefaultBagSlots);
 	StorageSlots.SetNum(DefaultStorageSlots);
 	EquipmentSlots.SetNum(EquipmentSlotCount);
+	HotbarSlots.SetNum(HotbarSlotCount);
+	for (int32 i = 0; i < HotbarSlotCount; ++i)
+	{
+		HotbarSlots[i] = -1;
+	}
 }
 
 void UMistLandInventoryComponent::BeginPlay()
@@ -23,6 +28,7 @@ void UMistLandInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
 	DOREPLIFETIME(UMistLandInventoryComponent, BagSlots);
 	DOREPLIFETIME(UMistLandInventoryComponent, StorageSlots);
 	DOREPLIFETIME(UMistLandInventoryComponent, EquipmentSlots);
+	DOREPLIFETIME(UMistLandInventoryComponent, HotbarSlots);
 	DOREPLIFETIME(UMistLandInventoryComponent, Gold);
 	DOREPLIFETIME(UMistLandInventoryComponent, GoldBind);
 	DOREPLIFETIME(UMistLandInventoryComponent, Coin);
@@ -88,7 +94,6 @@ bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind
 	int32 Remaining = Count;
 	bool bAddedAny = false;
 
-	// Try to stack with existing items
 	while (Remaining > 0)
 	{
 		int32 StackSlot = FindStackableSlot(ItemId, bBind, Remaining);
@@ -106,7 +111,6 @@ bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind
 		}
 	}
 
-	// Create new slots for remaining
 	while (Remaining > 0)
 	{
 		int32 EmptySlot = FindEmptyBagSlot();
@@ -205,6 +209,81 @@ bool UMistLandInventoryComponent::MoveStorageToBag(int32 StorageIndex)
 	StorageSlots[StorageIndex] = FInventoryItem();
 	OnInventoryChanged.Broadcast();
 	return true;
+}
+
+bool UMistLandInventoryComponent::SwapBagSlots(int32 SlotA, int32 SlotB)
+{
+	if (!BagSlots.IsValidIndex(SlotA) || !BagSlots.IsValidIndex(SlotB)) return false;
+	if (SlotA == SlotB) return false;
+
+	FInventoryItem Temp = BagSlots[SlotA];
+	BagSlots[SlotA] = BagSlots[SlotB];
+	BagSlots[SlotB] = Temp;
+	OnInventoryChanged.Broadcast();
+	UE_LOG(LogTemp, Log, TEXT("Swapped slots %d and %d"), SlotA, SlotB);
+	return true;
+}
+
+bool UMistLandInventoryComponent::SplitStack(int32 SlotIndex, int32 Amount)
+{
+	if (!BagSlots.IsValidIndex(SlotIndex)) return false;
+	if (BagSlots[SlotIndex].IsEmpty()) return false;
+	if (Amount <= 0 || Amount >= BagSlots[SlotIndex].Count) return false;
+
+	int32 EmptySlot = FindEmptyBagSlot();
+	if (EmptySlot < 0) return false;
+
+	BagSlots[EmptySlot] = BagSlots[SlotIndex];
+	BagSlots[EmptySlot].Count = Amount;
+	BagSlots[SlotIndex].Count -= Amount;
+	OnInventoryChanged.Broadcast();
+	UE_LOG(LogTemp, Log, TEXT("Split %s: %d -> slot %d"), *BagSlots[SlotIndex].ItemName, Amount, EmptySlot);
+	return true;
+}
+
+bool UMistLandInventoryComponent::DropItem(int32 SlotIndex, int32 Count)
+{
+	if (!BagSlots.IsValidIndex(SlotIndex)) return false;
+	if (BagSlots[SlotIndex].IsEmpty()) return false;
+	if (Count <= 0 || Count > BagSlots[SlotIndex].Count) return false;
+
+	FString ItemName = BagSlots[SlotIndex].ItemName;
+	RemoveFromBag(SlotIndex, Count);
+	UE_LOG(LogTemp, Warning, TEXT("DROPPED: %s x%d (spawn in world not implemented)"), *ItemName, Count);
+	return true;
+}
+
+void UMistLandInventoryComponent::SortBag()
+{
+	BagSlots.Sort([](const FInventoryItem& A, const FInventoryItem& B)
+	{
+		if (A.IsEmpty() && !B.IsEmpty()) return false;
+		if (!A.IsEmpty() && B.IsEmpty()) return true;
+		if (A.IsEmpty() && B.IsEmpty()) return false;
+		if (A.ItemType != B.ItemType) return (int32)A.ItemType < (int32)B.ItemType;
+		if (A.Color != B.Color) return (int32)A.Color > (int32)B.Color;
+		return A.ItemName < B.ItemName;
+	});
+	OnInventoryChanged.Broadcast();
+	UE_LOG(LogTemp, Log, TEXT("Bag sorted"));
+}
+
+bool UMistLandInventoryComponent::SetHotbarSlot(int32 HotbarIndex, int32 BagSlotIndex)
+{
+	if (!HotbarSlots.IsValidIndex(HotbarIndex)) return false;
+	if (BagSlotIndex >= 0 && !BagSlots.IsValidIndex(BagSlotIndex)) return false;
+
+	HotbarSlots[HotbarIndex] = BagSlotIndex;
+	UE_LOG(LogTemp, Log, TEXT("Hotbar %d set to bag slot %d"), HotbarIndex, BagSlotIndex);
+	return true;
+}
+
+bool UMistLandInventoryComponent::UseHotbarSlot(int32 HotbarIndex)
+{
+	if (!HotbarSlots.IsValidIndex(HotbarIndex)) return false;
+	int32 BagSlot = HotbarSlots[HotbarIndex];
+	if (BagSlot < 0) return false;
+	return UseItem(BagSlot);
 }
 
 bool UMistLandInventoryComponent::EquipItem(int32 BagIndex)
