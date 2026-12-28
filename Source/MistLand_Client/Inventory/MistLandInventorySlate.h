@@ -26,6 +26,10 @@ private:
 	EItemColor CurrentColorFilter = EItemColor::None;
 	bool bRecycleMode = false;
 
+	// Drag & Drop
+	int32 DraggedSlotIndex = -1;
+	bool bDraggingFromBackpack = false;
+
 	static constexpr int32 GridColumns = 6;
 	static constexpr float SlotSize = 60.f;
 
@@ -40,6 +44,11 @@ private:
 	FReply OnExecuteRecycleClicked();
 	FReply OnUnequipClicked(EEquipSlot Slot);
 	FReply OnSlotClicked(int32 SlotIndex);
+	
+	// Drag & Drop handlers
+	FReply OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack);
+	bool OnSlotDragOver(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent);
+	FReply OnSlotDrop(const FGeometry& Geometry, const FDragDropEvent& DragDropEvent, int32 TargetSlotIndex, bool bToBackpack);
 	
 	void RebuildInventoryGrid();
 	void RebuildBackpackList();
