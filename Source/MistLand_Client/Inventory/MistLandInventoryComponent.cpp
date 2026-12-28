@@ -53,7 +53,35 @@ FString UMistLandInventoryComponent::GetSlotName(EEquipSlot Slot)
 	}
 }
 
-bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, EEquipSlot EquipSlot, const FString& Name, int32 RecyclType, int32 RecyclGet)
+FString UMistLandInventoryComponent::GetColorName(EItemColor Color)
+{
+	switch (Color)
+	{
+	case EItemColor::Green: return TEXT("Verde");
+	case EItemColor::Blue: return TEXT("Azul");
+	case EItemColor::Purple: return TEXT("Roxo");
+	case EItemColor::Orange: return TEXT("Laranja");
+	case EItemColor::Red: return TEXT("Vermelho");
+	case EItemColor::Pink: return TEXT("Rosa");
+	default: return TEXT("");
+	}
+}
+
+FLinearColor UMistLandInventoryComponent::GetColorValue(EItemColor Color)
+{
+	switch (Color)
+	{
+	case EItemColor::Green: return FLinearColor(0.2f, 0.8f, 0.2f);
+	case EItemColor::Blue: return FLinearColor(0.2f, 0.4f, 1.0f);
+	case EItemColor::Purple: return FLinearColor(0.6f, 0.2f, 0.8f);
+	case EItemColor::Orange: return FLinearColor(1.0f, 0.6f, 0.1f);
+	case EItemColor::Red: return FLinearColor(1.0f, 0.2f, 0.2f);
+	case EItemColor::Pink: return FLinearColor(1.0f, 0.4f, 0.7f);
+	default: return FLinearColor::White;
+	}
+}
+
+bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind, EItemType Type, EEquipSlot EquipSlot, EItemColor Color, const FString& Name, int32 RecyclType, int32 RecyclGet)
 {
 	if (ItemId <= 0 || Count <= 0) return false;
 
@@ -73,6 +101,7 @@ bool UMistLandInventoryComponent::AddToBag(int32 ItemId, int32 Count, bool bBind
 	BagSlots[EmptySlot].bBind = bBind;
 	BagSlots[EmptySlot].ItemType = Type;
 	BagSlots[EmptySlot].EquipSlot = EquipSlot;
+	BagSlots[EmptySlot].Color = Color;
 	BagSlots[EmptySlot].ItemName = Name.IsEmpty() ? FString::Printf(TEXT("Item %d"), ItemId) : Name;
 	BagSlots[EmptySlot].RecyclType = RecyclType;
 	BagSlots[EmptySlot].RecyclGet = RecyclGet;
@@ -164,7 +193,6 @@ bool UMistLandInventoryComponent::EquipItem(int32 BagIndex)
 
 	bool bWasWeapon = !EquipmentSlots[SlotIndex].IsEmpty() && EquipmentSlots[SlotIndex].IsWeapon();
 
-	// Swap if slot occupied
 	if (!EquipmentSlots[SlotIndex].IsEmpty())
 	{
 		FInventoryItem Temp = EquipmentSlots[SlotIndex];
@@ -177,7 +205,6 @@ bool UMistLandInventoryComponent::EquipItem(int32 BagIndex)
 		BagSlots[BagIndex] = FInventoryItem();
 	}
 
-	// Fire weapon event only for main weapon
 	if (EquipmentSlots[SlotIndex].IsWeapon())
 	{
 		OnWeaponEquipped.Broadcast(EquipmentSlots[SlotIndex]);
@@ -253,6 +280,20 @@ TArray<FInventoryItem> UMistLandInventoryComponent::GetItemsByTab(EItemTab Tab) 
 		case EItemTab::Material:
 			if (Item.ItemType == EItemType::Material) Result.Add(Item);
 			break;
+		}
+	}
+	return Result;
+}
+
+TArray<FInventoryItem> UMistLandInventoryComponent::GetItemsByColor(EItemColor Color) const
+{
+	TArray<FInventoryItem> Result;
+	for (const FInventoryItem& Item : BagSlots)
+	{
+		if (Item.IsEmpty()) continue;
+		if (Color == EItemColor::None || Item.Color == Color)
+		{
+			Result.Add(Item);
 		}
 	}
 	return Result;
@@ -375,7 +416,7 @@ bool UMistLandInventoryComponent::ExecuteRecycle()
 		}
 		else
 		{
-			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, EEquipSlot::None, Reward.ItemName);
+			AddToBag(Reward.ItemId, Reward.Count, true, EItemType::Material, EEquipSlot::None, EItemColor::Green, Reward.ItemName);
 			UE_LOG(LogTemp, Log, TEXT("Received %s x%d"), *Reward.ItemName, Reward.Count);
 		}
 	}
