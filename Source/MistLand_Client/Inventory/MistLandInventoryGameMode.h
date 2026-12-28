@@ -22,8 +22,8 @@ public:
 
 private:
 	UPROPERTY()
-	class UMistLandInventoryComponent* CurrentInventory;
+	TObjectPtr<class UMistLandInventoryComponent> CurrentInventory;
 
 	UPROPERTY()
-	class AMistLandInventoryHUD* InventoryHUD;
+	TObjectPtr<class AMistLandInventoryHUD> InventoryHUD;
 };
