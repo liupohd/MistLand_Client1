@@ -12,7 +12,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SOverlay)
-		// Left panel - Mochila
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Center)
@@ -42,7 +41,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Right panel - Inventario
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Center)
@@ -95,7 +93,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SAssignNew(InventoryList, SVerticalBox)
 						]
 					]
-					// Recycle preview
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 					[
 						SNew(SBorder).Padding(5)
@@ -168,9 +165,7 @@ void SMistLandInventory::RebuildInventoryList()
 		FString SelectedStr = bInRecycle ? TEXT(" *") : TEXT("");
 		FString Text = FString::Printf(TEXT("%s x%d%s%s%s"), *Item.ItemName, Item.Count, *BindStr, *RecyclStr, *SelectedStr);
 
-		InventoryList->AddSlot().AutoHeight().Padding(3)
-		[
-			SNew(SHorizontalBox)
+		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
 				SNew(SBorder).Padding(6)
@@ -179,15 +174,31 @@ void SMistLandInventory::RebuildInventoryList()
 					.Text(FText::FromString(Text))
 					.Font(FCoreStyle::GetDefaultFontStyle("Regular", 14))
 				]
-			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
+			];
+
+		if (bRecycleMode && Item.CanRecycle())
+		{
+			Row->AddSlot().AutoWidth().Padding(5, 0, 0, 0)
 			[
-				SNew(SButton).Text(FText::FromString(bRecycleMode && Item.CanRecycle() ? TEXT("+") : TEXT("Usar"))).OnClicked(this, bRecycleMode && Item.CanRecycle() ? &SMistLandInventory::OnAddToRecycleClicked : &SMistLandInventory::OnUseClicked, i)
-			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
+				SNew(SButton).Text(FText::FromString(TEXT("+"))).OnClicked(this, &SMistLandInventory::OnAddToRecycleClicked, i)
+			];
+		}
+		else
+		{
+			Row->AddSlot().AutoWidth().Padding(5, 0, 0, 0)
 			[
-				SNew(SButton).Text(FText::FromString(TEXT("->"))).OnClicked(this, &SMistLandInventory::OnMoveToBackpackClicked, i)
-			]
+				SNew(SButton).Text(FText::FromString(TEXT("Usar"))).OnClicked(this, &SMistLandInventory::OnUseClicked, i)
+			];
+		}
+
+		Row->AddSlot().AutoWidth().Padding(5, 0, 0, 0)
+		[
+			SNew(SButton).Text(FText::FromString(TEXT("->"))).OnClicked(this, &SMistLandInventory::OnMoveToBackpackClicked, i)
+		];
+
+		InventoryList->AddSlot().AutoHeight().Padding(3)
+		[
+			Row
 		];
 	}
 
