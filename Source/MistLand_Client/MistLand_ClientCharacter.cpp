@@ -12,7 +12,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Animation/AnimSequence.h"
-#include "UObject/ConstructorHelpers.h"
+#include "UObject/SoftObjectPath.h"
 #include "MistLand_Client.h"
 
 AMistLand_ClientCharacter::AMistLand_ClientCharacter()
@@ -104,16 +104,16 @@ void AMistLand_ClientCharacter::PlayCrouchAnimation()
 {
 	if (!GetMesh()) return;
 
-	// Load animation by path (adjust the path if needed)
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> CrouchAnimFinder(TEXT("/Game/AnimStarterPack/Crouch_Idle_Rifle_Hip"));
+	// Load animation by path
+	UAnimSequence* CrouchAnim = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/AnimStarterPack/Crouch_Idle_Rifle_Hip.Crouch_Idle_Rifle_Hip"));
 	
-	if (CrouchAnimFinder.Succeeded())
+	if (CrouchAnim)
 	{
-		GetMesh()->PlayAnimation(CrouchAnimFinder.Object, true);
+		GetMesh()->PlayAnimation(CrouchAnim, true);
 	}
 	else
 	{
-		UE_LOG(LogMistLand_Client, Warning, TEXT("Crouch animation not found at /Game/AnimStarterPack/Crouch_Idle_Rifle_Hip"));
+		UE_LOG(LogMistLand_Client, Warning, TEXT("Failed to load crouch animation. Check the path."));
 	}
 }
 
