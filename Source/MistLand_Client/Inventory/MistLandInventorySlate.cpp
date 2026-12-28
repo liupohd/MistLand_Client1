@@ -12,7 +12,7 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SOverlay)
-		// Left panel - Mochila (anchored to left)
+		// Left panel - Mochila
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Center)
@@ -42,7 +42,7 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Right panel - Inventario (anchored to right)
+		// Right panel - Inventario
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Center)
@@ -95,12 +95,29 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 							SAssignNew(InventoryList, SVerticalBox)
 						]
 					]
+					// Recycle preview
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
+					[
+						SNew(SBorder).Padding(5)
+						[
+							SAssignNew(RecyclePreviewList, SVerticalBox)
+						]
+					]
 					+ SVerticalBox::Slot().AutoHeight()
 					[
-						SNew(SButton)
-						.Text(FText::FromString(TEXT("Fechar")))
-						.OnClicked(this, &SMistLandInventory::OnCloseClicked)
-						.HAlign(HAlign_Center)
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
+						[
+							SNew(SButton)
+							.Text(FText::FromString(TEXT("Reciclar")))
+							.OnClicked(this, &SMistLandInventory::OnRecycleModeClicked)
+						]
+						+ SHorizontalBox::Slot().FillWidth(1).Padding(3)
+						[
+							SNew(SButton)
+							.Text(FText::FromString(TEXT("Fechar")))
+							.OnClicked(this, &SMistLandInventory::OnCloseClicked)
+						]
 					]
 				]
 			]
@@ -121,6 +138,7 @@ void SMistLandInventory::Refresh()
 
 	RebuildInventoryList();
 	RebuildBackpackList();
+	RebuildRecyclePreview();
 }
 
 void SMistLandInventory::RebuildInventoryList()
@@ -144,8 +162,11 @@ void SMistLandInventory::RebuildInventoryList()
 		}
 		if (!bShow) continue;
 
+		bool bInRecycle = Inventory->RecycleSlotIndices.Contains(i);
 		FString BindStr = Item.bBind ? TEXT(" [B]") : TEXT("");
-		FString Text = FString::Printf(TEXT("%s x%d%s"), *Item.ItemName, Item.Count, *BindStr);
+		FString RecyclStr = Item.CanRecycle() ? TEXT(" [R]") : TEXT("");
+		FString SelectedStr = bInRecycle ? TEXT(" *") : TEXT("");
+		FString Text = FString::Printf(TEXT("%s x%d%s%s%s"), *Item.ItemName, Item.Count, *BindStr, *RecyclStr, *SelectedStr);
 
 		InventoryList->AddSlot().AutoHeight().Padding(3)
 		[
@@ -161,7 +182,7 @@ void SMistLandInventory::RebuildInventoryList()
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 			[
-				SNew(SButton).Text(FText::FromString(TEXT("Usar"))).OnClicked(this, &SMistLandInventory::OnUseClicked, i)
+				SNew(SButton).Text(FText::FromString(bRecycleMode && Item.CanRecycle() ? TEXT("+") : TEXT("Usar"))).OnClicked(this, bRecycleMode && Item.CanRecycle() ? &SMistLandInventory::OnAddToRecycleClicked : &SMistLandInventory::OnUseClicked, i)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(5, 0, 0, 0)
 			[
@@ -221,6 +242,49 @@ void SMistLandInventory::RebuildBackpackList()
 	}
 }
 
+void SMistLandInventory::RebuildRecyclePreview()
+{
+	if (!RecyclePreviewList.IsValid() || !Inventory) return;
+
+	RecyclePreviewList->ClearChildren();
+
+	if (Inventory->RecycleSlotIndices.Num() == 0)
+	{
+		RecyclePreviewList->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(bRecycleMode ? TEXT("Selecione itens [R] para reciclar") : TEXT("")))
+			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 12))
+		];
+		return;
+	}
+
+	RecyclePreviewList->AddSlot().AutoHeight().Padding(0, 0, 0, 5)
+	[
+		SNew(STextBlock)
+		.Text(FText::FromString(FString::Printf(TEXT("Reciclando %d item(s):"), Inventory->RecycleSlotIndices.Num())))
+		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+	];
+
+	TArray<FRecycleReward> Rewards = Inventory->GetRecyclePreview();
+	for (const FRecycleReward& Reward : Rewards)
+	{
+		RecyclePreviewList->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(FString::Printf(TEXT("  -> %s x%d"), *Reward.ItemName, Reward.Count)))
+			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
+		];
+	}
+
+	RecyclePreviewList->AddSlot().AutoHeight().Padding(0, 5, 0, 0)
+	[
+		SNew(SButton)
+		.Text(FText::FromString(TEXT("Confirmar Reciclagem")))
+		.OnClicked(this, &SMistLandInventory::OnExecuteRecycleClicked)
+	];
+}
+
 FReply SMistLandInventory::OnCloseClicked()
 {
 	return FReply::Handled();
@@ -258,6 +322,45 @@ FReply SMistLandInventory::OnMoveToInventoryClicked(int32 SlotIndex)
 	if (Inventory)
 	{
 		Inventory->MoveStorageToBag(SlotIndex);
+		Refresh();
+	}
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnRecycleModeClicked()
+{
+	bRecycleMode = !bRecycleMode;
+	if (!bRecycleMode && Inventory)
+	{
+		Inventory->ClearRecycleList();
+	}
+	Refresh();
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnAddToRecycleClicked(int32 SlotIndex)
+{
+	if (Inventory)
+	{
+		if (Inventory->RecycleSlotIndices.Contains(SlotIndex))
+		{
+			Inventory->RemoveFromRecycle(SlotIndex);
+		}
+		else
+		{
+			Inventory->AddToRecycle(SlotIndex);
+		}
+		Refresh();
+	}
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnExecuteRecycleClicked()
+{
+	if (Inventory)
+	{
+		Inventory->ExecuteRecycle();
+		bRecycleMode = false;
 		Refresh();
 	}
 	return FReply::Handled();
