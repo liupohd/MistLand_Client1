@@ -80,9 +80,14 @@ void UMistLandInventoryActorComponent::ToggleInventory()
 
 		GEngine->GameViewport->AddViewportWidgetContent(InventoryWidget.ToSharedRef());
 		PC->SetShowMouseCursor(true);
-		PC->SetInputMode(FInputModeGameAndUI());
+		
+		// UI Only - blocks game input including camera
+		FInputModeUIOnly InputMode;
+		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		PC->SetInputMode(InputMode);
+		
 		bInventoryOpen = true;
-		UE_LOG(LogTemp, Log, TEXT("Inventory opened"));
+		UE_LOG(LogTemp, Log, TEXT("Inventory opened (UI Only mode)"));
 	}
 }
 
