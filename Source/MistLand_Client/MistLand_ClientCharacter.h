@@ -11,7 +11,6 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
-class UAnimSequence;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -51,10 +50,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MouseLookAction;
 
-	/** Temporary: Animation to play when crouching (for testing) */
-	UPROPERTY(EditAnywhere, Category="Animation|Test")
-	UAnimSequence* CrouchIdleAnim;
-
 public:
 
 	/** Constructor */
@@ -75,6 +70,12 @@ protected:
 
 	/** Toggle crouch on key press */
 	void OnCrouchPressed();
+
+	/** Load and play crouch animation by path */
+	void PlayCrouchAnimation();
+
+	/** Stop crouch animation */
+	void StopCrouchAnimation();
 
 public:
 

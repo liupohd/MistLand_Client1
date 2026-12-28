@@ -12,6 +12,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Animation/AnimSequence.h"
+#include "UObject/ConstructorHelpers.h"
 #include "MistLand_Client.h"
 
 AMistLand_ClientCharacter::AMistLand_ClientCharacter()
@@ -28,8 +29,6 @@ AMistLand_ClientCharacter::AMistLand_ClientCharacter()
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 500.0f, 0.0f);
 
-	// Note: For faster iteration times these variables, and many more, can be tweaked in the Character Blueprint
-	// instead of recompiling to adjust them
 	GetCharacterMovement()->JumpZVelocity = 500.f;
 	GetCharacterMovement()->AirControl = 0.35f;
 	GetCharacterMovement()->MaxWalkSpeed = 500.f;
@@ -42,7 +41,7 @@ AMistLand_ClientCharacter::AMistLand_ClientCharacter()
 	GetCharacterMovement()->SetCrouchedHalfHeight(40.f);
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 300.f;
 
-	// Create a camera boom (pulls in towards the player if there is a collision)
+	// Create a camera boom
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->TargetArmLength = 400.0f;
@@ -52,30 +51,23 @@ AMistLand_ClientCharacter::AMistLand_ClientCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
-
-	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
-	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
 
 void AMistLand_ClientCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
 		
-		// Jumping
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 
-		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AMistLand_ClientCharacter::Move);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AMistLand_ClientCharacter::Look);
 
-		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMistLand_ClientCharacter::Look);
 	}
 	else
 	{
-		UE_LOG(LogMistLand_Client, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+		UE_LOG(LogMistLand_Client, Error, TEXT("'%s' Failed to find an Enhanced Input component!"), *GetNameSafe(this));
 	}
 
 	// Direct key bind for crouch
@@ -99,22 +91,37 @@ void AMistLand_ClientCharacter::OnCrouchPressed()
 	if (bIsCrouched)
 	{
 		UnCrouch();
-
-		// Stop the test animation when standing up
-		if (GetMesh())
-		{
-			GetMesh()->Stop();
-		}
+		StopCrouchAnimation();
 	}
 	else
 	{
 		Crouch();
+		PlayCrouchAnimation();
+	}
+}
 
-		// Play crouch idle animation for testing
-		if (CrouchIdleAnim && GetMesh())
-		{
-			GetMesh()->PlayAnimation(CrouchIdleAnim, true);
-		}
+void AMistLand_ClientCharacter::PlayCrouchAnimation()
+{
+	if (!GetMesh()) return;
+
+	// Load animation by path (adjust the path if needed)
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> CrouchAnimFinder(TEXT("/Game/AnimStarterPack/Crouch_Idle_Rifle_Hip"));
+	
+	if (CrouchAnimFinder.Succeeded())
+	{
+		GetMesh()->PlayAnimation(CrouchAnimFinder.Object, true);
+	}
+	else
+	{
+		UE_LOG(LogMistLand_Client, Warning, TEXT("Crouch animation not found at /Game/AnimStarterPack/Crouch_Idle_Rifle_Hip"));
+	}
+}
+
+void AMistLand_ClientCharacter::StopCrouchAnimation()
+{
+	if (GetMesh())
+	{
+		GetMesh()->Stop();
 	}
 }
 
