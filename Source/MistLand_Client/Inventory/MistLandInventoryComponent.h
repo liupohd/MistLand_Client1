@@ -90,6 +90,15 @@ struct FInventoryItem
 	FString ItemName;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString Description;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 Attack = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 Defense = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 RecyclType = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -149,6 +158,9 @@ public:
 	TArray<FInventoryItem> EquipmentSlots;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
+	TArray<int32> HotbarSlots;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
 	int64 Gold = 0;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category="Inventory")
@@ -177,6 +189,24 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool MoveStorageToBag(int32 StorageIndex);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool SwapBagSlots(int32 SlotA, int32 SlotB);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool SplitStack(int32 SlotIndex, int32 Amount);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool DropItem(int32 SlotIndex, int32 Count);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	void SortBag();
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool SetHotbarSlot(int32 HotbarIndex, int32 BagSlotIndex);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	bool UseHotbarSlot(int32 HotbarIndex);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool EquipItem(int32 BagIndex);
@@ -237,6 +267,7 @@ private:
 	static constexpr int32 DefaultBagSlots = 100;
 	static constexpr int32 DefaultStorageSlots = 20;
 	static constexpr int32 EquipmentSlotCount = 11;
+	static constexpr int32 HotbarSlotCount = 10;
 
 	int32 GetSlotIndex(EEquipSlot Slot) const;
 };
