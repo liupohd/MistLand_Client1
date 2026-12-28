@@ -19,7 +19,8 @@ public class MistLand_Client : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",
-			"Slate"
+			"Slate",
+			"SlateCore"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
@@ -38,15 +39,8 @@ public class MistLand_Client : ModuleRules
 			"MistLand_Client/Variant_SideScrolling/AI",
 			"MistLand_Client/Variant_SideScrolling/Gameplay",
 			"MistLand_Client/Variant_SideScrolling/Interfaces",
-			"MistLand_Client/Variant_SideScrolling/UI"
+			"MistLand_Client/Variant_SideScrolling/UI",
+			"MistLand_Client/Inventory"
 		});
-
-		// Uncomment if you are using Slate UI
-		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
-
-		// Uncomment if you are using online features
-		// PrivateDependencyModuleNames.Add("OnlineSubsystem");
-
-		// To include OnlineSubsystemSteam, add it to the plugins section in your uproject file with the Enabled attribute set to true
 	}
 }
