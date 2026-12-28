@@ -5,93 +5,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SToolTip.h"
-
-void SDraggableSlot::Construct(const FArguments& InArgs)
-{
-	Item = InArgs._Item;
-	SlotIndex = InArgs._SlotIndex;
-	bIsBackpack = InArgs._bIsBackpack;
-	Owner = InArgs._Owner;
-
-	FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
-	FString DisplayText = TEXT("");
-	
-	if (Item.IsValid())
-	{
-		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
-		BorderColor.A = 0.9f;
-		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
-	}
-
-	ChildSlot
-	[
-		SNew(SBox)
-		.WidthOverride(60)
-		.HeightOverride(60)
-		[
-			SNew(SBorder)
-			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
-			.BorderBackgroundColor(BorderColor)
-			.Padding(4)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
-				[
-					SNew(STextBlock)
-					.Text(FText::FromString(DisplayText))
-					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
-					.ColorAndOpacity(FLinearColor::White)
-					.ShadowOffset(FVector2D(1, 1))
-					.ShadowColorAndOpacity(FLinearColor::Black)
-					.Justification(ETextJustify::Center)
-				]
-			]
-		]
-	];
-}
-
-FReply SDraggableSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
-{
-	// Always capture to prevent camera movement
-	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
-	{
-		if (Item.IsValid())
-		{
-			// Start drag detection
-			return FReply::Handled().CaptureMouse(SharedThis(this)).DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
-		}
-		else
-		{
-			// Empty slot - just capture to prevent camera move
-			return FReply::Handled();
-		}
-	}
-	return FReply::Handled();
-}
-
-FReply SDraggableSlot::OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
-{
-	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
-	{
-		if (Item.IsValid() && Owner)
-		{
-			// Click without drag = use item
-			Owner->OnSlotClicked(SlotIndex);
-		}
-		return FReply::Handled().ReleaseMouseCapture();
-	}
-	return FReply::Handled();
-}
-
-FReply SDraggableSlot::OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
-{
-	if (!Item.IsValid()) return FReply::Handled();
-
-	UE_LOG(LogTemp, Log, TEXT("Drag started: slot %d"), SlotIndex);
-	
-	// For now just log, drop will be added later
-	return FReply::Handled();
-}
+#include "Widgets/Layout/SOverlay.h"
 
 static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 {
@@ -145,6 +59,77 @@ static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
 			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
 		]
 	];
+}
+
+void SInventorySlot::Construct(const FArguments& InArgs)
+{
+	Item = InArgs._Item;
+	SlotIndex = InArgs._SlotIndex;
+	bIsBackpack = InArgs._bIsBackpack;
+	Owner = InArgs._Owner;
+
+	FLinearColor BorderColor = FLinearColor(0.2f, 0.2f, 0.2f, 0.95f);
+	FString DisplayText = TEXT("");
+	
+	if (Item.IsValid())
+	{
+		BorderColor = UMistLandInventoryComponent::GetColorValue(Item.Color);
+		BorderColor.A = 0.9f;
+		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
+	}
+
+	ChildSlot
+	[
+		SNew(SBox)
+		.WidthOverride(60)
+		.HeightOverride(60)
+		.ToolTip(Item.IsValid() ? MakeItemTooltip(Item) : TSharedPtr<SToolTip>())
+		[
+			SNew(SBorder)
+			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+			.BorderBackgroundColor(BorderColor)
+			.Padding(4)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(DisplayText))
+					.Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+					.ColorAndOpacity(FLinearColor::White)
+					.ShadowOffset(FVector2D(1, 1))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+					.Justification(ETextJustify::Center)
+				]
+			]
+		]
+	];
+}
+
+FReply SInventorySlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	return FReply::Handled();
+}
+
+FReply SInventorySlot::OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	if (!Item.IsValid() || !Owner) return FReply::Handled();
+
+	// Right click = context menu
+	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton)
+	{
+		Owner->ShowContextMenu(SlotIndex, MyGeometry, MouseEvent);
+		return FReply::Handled();
+	}
+	
+	// Left click = use/equip directly for now
+	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+	{
+		Owner->OnSlotClicked(SlotIndex);
+		return FReply::Handled();
+	}
+
+	return FReply::Handled();
 }
 
 void SMistLandInventory::Construct(const FArguments& InArgs)
@@ -321,14 +306,92 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
+		// Context menu overlay
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Center)
+		[
+			SAssignNew(ContextMenu, SBorder)
+			.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+			.Padding(10)
+			.Visibility(EVisibility::Collapsed)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(2)
+				[
+					SNew(SButton)
+					.Text(FText::FromString(TEXT("Usar")))
+					.OnClicked(this, &SMistLandInventory::OnContextMenuUse)
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(2)
+				[
+					SNew(SButton)
+					.Text(FText::FromString(TEXT("Equipar")))
+					.OnClicked(this, &SMistLandInventory::OnContextMenuEquip)
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(2)
+				[
+					SNew(SButton)
+					.Text(FText::FromString(TEXT("Cancelar")))
+					.OnClicked(this, &SMistLandInventory::OnContextMenuClose)
+				]
+			]
+		]
 	];
 
 	Refresh();
 }
 
+void SMistLandInventory::ShowContextMenu(int32 SlotIndex, const FGeometry& Geometry, const FPointerEvent& MouseEvent)
+{
+	ContextMenuSlotIndex = SlotIndex;
+	if (ContextMenu.IsValid())
+	{
+		ContextMenu->SetVisibility(EVisibility::Visible);
+	}
+	UE_LOG(LogTemp, Log, TEXT("Context menu shown for slot %d"), SlotIndex);
+}
+
+void SMistLandInventory::HideContextMenu()
+{
+	ContextMenuSlotIndex = -1;
+	if (ContextMenu.IsValid())
+	{
+		ContextMenu->SetVisibility(EVisibility::Collapsed);
+	}
+}
+
+FReply SMistLandInventory::OnContextMenuUse()
+{
+	if (Inventory && ContextMenuSlotIndex >= 0)
+	{
+		Inventory->UseItem(ContextMenuSlotIndex);
+		Refresh();
+	}
+	HideContextMenu();
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnContextMenuEquip()
+{
+	if (Inventory && ContextMenuSlotIndex >= 0)
+	{
+		Inventory->EquipItem(ContextMenuSlotIndex);
+		Refresh();
+	}
+	HideContextMenu();
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnContextMenuClose()
+{
+	HideContextMenu();
+	return FReply::Handled();
+}
+
 TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack)
 {
-	return SNew(SDraggableSlot)
+	return SNew(SInventorySlot)
 		.Item(Item)
 		.SlotIndex(SlotIndex)
 		.bIsBackpack(bIsBackpack)
@@ -618,6 +681,16 @@ FReply SMistLandInventory::OnUseClicked(int32 SlotIndex)
 	if (Inventory)
 	{
 		Inventory->UseItem(SlotIndex);
+		Refresh();
+	}
+	return FReply::Handled();
+}
+
+FReply SMistLandInventory::OnEquipClicked(int32 SlotIndex)
+{
+	if (Inventory)
+	{
+		Inventory->EquipItem(SlotIndex);
 		Refresh();
 	}
 	return FReply::Handled();
