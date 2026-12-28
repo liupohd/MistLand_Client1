@@ -4,9 +4,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
-#include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/SToolTip.h"
-#include "Widgets/Layout/SOverlay.h"
 
 // Simple drag drop operation
 class FInventoryDragDropOp : public FDragDropOperation
@@ -18,12 +16,12 @@ public:
 	bool bFromBackpack = false;
 	FInventoryItem Item;
 
-	static TSharedRef<FInventoryDragDropOp> New(int32 SlotIndex, bool bFromBackpack, const FInventoryItem& Item)
+	static TSharedRef<FInventoryDragDropOp> New(int32 SlotIndex, bool bFromBackpack, const FInventoryItem& InItem)
 	{
 		TSharedRef<FInventoryDragDropOp> Op = MakeShareable(new FInventoryDragDropOp);
 		Op->SourceSlotIndex = SlotIndex;
 		Op->bFromBackpack = bFromBackpack;
-		Op->Item = Item;
+		Op->Item = InItem;
 		Op->Construct();
 		return Op;
 	}
@@ -295,10 +293,22 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 		DisplayText = FString::Printf(TEXT("x%d"), Item.Count);
 	}
 
-	TSharedRef<SButton> SlotButton = SNew(SButton)
+	return SNew(SButton)
 		.ButtonStyle(FAppStyle::Get(), "NoBorder")
 		.OnClicked(this, &SMistLandInventory::OnSlotClicked, SlotIndex)
 		.ToolTip(Item.IsValid() ? MakeItemTooltip(Item) : TSharedPtr<SToolTip>())
+		.OnMouseButtonDown_Lambda([this, SlotIndex, bIsBackpack](const FGeometry& Geo, const FPointerEvent& Event)
+		{
+			if (Event.GetEffectingButton() == EKeys::LeftMouseButton)
+			{
+				return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
+			}
+			return FReply::Unhandled();
+		})
+		.OnDragDetected_Lambda([this, SlotIndex, bIsBackpack](const FGeometry& Geo, const FPointerEvent& Event)
+		{
+			return OnSlotDragDetected(Geo, Event, SlotIndex, bIsBackpack);
+		})
 		[
 			SNew(SBox)
 			.WidthOverride(SlotSize)
@@ -323,18 +333,6 @@ TSharedRef<SWidget> SMistLandInventory::CreateSlotWidget(const FInventoryItem& I
 				]
 			]
 		];
-
-	// Wrap with drag detection
-	TSharedRef<SWidget> DragWidget = SNew(SBox)
-		.OnDragDetected_Lambda([this, SlotIndex, bIsBackpack](const FGeometry& Geo, const FPointerEvent& Event)
-		{
-			return OnSlotDragDetected(Geo, Event, SlotIndex, bIsBackpack);
-		})
-		[
-			SlotButton
-		];
-
-	return DragWidget;
 }
 
 FReply SMistLandInventory::OnSlotDragDetected(const FGeometry& Geometry, const FPointerEvent& MouseEvent, int32 SlotIndex, bool bFromBackpack)
@@ -361,7 +359,6 @@ FReply SMistLandInventory::OnSlotDrop(const FGeometry& Geometry, const FDragDrop
 	TSharedPtr<FInventoryDragDropOp> Op = DragDropEvent.GetOperationAs<FInventoryDragDropOp>();
 	if (!Op || !Inventory) return FReply::Unhandled();
 
-	// Same location, ignore
 	if (Op->bFromBackpack == bToBackpack && Op->SourceSlotIndex == TargetSlotIndex)
 	{
 		return FReply::Handled();
@@ -369,17 +366,14 @@ FReply SMistLandInventory::OnSlotDrop(const FGeometry& Geometry, const FDragDrop
 
 	if (Op->bFromBackpack && !bToBackpack)
 	{
-		// Backpack -> Inventory
 		Inventory->MoveStorageToBag(Op->SourceSlotIndex);
 		UE_LOG(LogTemp, Log, TEXT("Moved from backpack to inventory"));
 	}
 	else if (!Op->bFromBackpack && bToBackpack)
 	{
-		// Inventory -> Backpack
 		Inventory->MoveBagToStorage(Op->SourceSlotIndex);
 		UE_LOG(LogTemp, Log, TEXT("Moved from inventory to backpack"));
 	}
-	// Same container swap would need additional logic
 
 	Refresh();
 	return FReply::Handled();
@@ -654,7 +648,6 @@ FReply SMistLandInventory::OnSlotClicked(int32 SlotIndex)
 	}
 	else
 	{
-		// Visual feedback
 		UE_LOG(LogTemp, Warning, TEXT(">>> SLOT CLICKED: %d"), SlotIndex);
 		Inventory->UseItem(SlotIndex);
 	}
