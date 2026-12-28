@@ -71,12 +71,6 @@ protected:
 	/** Toggle crouch on key press */
 	void OnCrouchPressed();
 
-	/** Load and play crouch animation by path */
-	void PlayCrouchAnimation();
-
-	/** Stop crouch animation */
-	void StopCrouchAnimation();
-
 public:
 
 	/** Handles move inputs from either controls or UI interfaces */

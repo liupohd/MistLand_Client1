@@ -11,8 +11,6 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
-#include "Animation/AnimSequence.h"
-#include "UObject/SoftObjectPath.h"
 #include "MistLand_Client.h"
 
 AMistLand_ClientCharacter::AMistLand_ClientCharacter()
@@ -88,40 +86,14 @@ void AMistLand_ClientCharacter::Look(const FInputActionValue& Value)
 
 void AMistLand_ClientCharacter::OnCrouchPressed()
 {
+	// Crouch movement only (animation system will be added later)
 	if (bIsCrouched)
 	{
 		UnCrouch();
-		StopCrouchAnimation();
 	}
 	else
 	{
 		Crouch();
-		PlayCrouchAnimation();
-	}
-}
-
-void AMistLand_ClientCharacter::PlayCrouchAnimation()
-{
-	if (!GetMesh()) return;
-
-	// Load animation by path
-	UAnimSequence* CrouchAnim = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/AnimStarterPack/Crouch_Idle_Rifle_Hip.Crouch_Idle_Rifle_Hip"));
-	
-	if (CrouchAnim)
-	{
-		GetMesh()->PlayAnimation(CrouchAnim, true);
-	}
-	else
-	{
-		UE_LOG(LogMistLand_Client, Warning, TEXT("Failed to load crouch animation. Check the path."));
-	}
-}
-
-void AMistLand_ClientCharacter::StopCrouchAnimation()
-{
-	if (GetMesh())
-	{
-		GetMesh()->Stop();
 	}
 }
 
