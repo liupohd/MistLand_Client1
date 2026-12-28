@@ -1,7 +1,10 @@
 #include "MistLandInventoryInput.h"
-#include "MistLandInventoryGameMode.h"
+#include "MistLandInventoryHUD.h"
+#include "MistLandInventoryComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Components/InputComponent.h"
+#include "Engine/Engine.h"
 
 UMistLandInventoryInput::UMistLandInventoryInput()
 {
@@ -39,19 +42,32 @@ void UMistLandInventoryInput::BindInput()
 	}
 
 	PC->InputComponent->BindKey(EKeys::I, IE_Pressed, this, &UMistLandInventoryInput::ToggleInventory);
-	UE_LOG(LogTemp, Log, TEXT("Inventory input bound to I"));
+	UE_LOG(LogTemp, Log, TEXT("Inventory input bound to I on %s"), *Pawn->GetName());
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
 void UMistLandInventoryInput::ToggleInventory()
 {
 	UE_LOG(LogTemp, Log, TEXT("I pressed!"));
-	if (AMistLandInventoryGameMode* GM = Cast<AMistLandInventoryGameMode>(GetWorld()->GetAuthGameMode()))
+	
+	APawn* Pawn = Cast<APawn>(GetOwner());
+	if (!Pawn) return;
+
+	APlayerController* PC = Cast<APlayerController>(Pawn->GetController());
+	if (!PC) return;
+
+	// Try to get HUD directly
+	if (AMistLandInventoryHUD* HUD = Cast<AMistLandInventoryHUD>(PC->GetHUD()))
 	{
-		GM->ToggleInventory();
+		HUD->ToggleInventory();
+		return;
 	}
-	else
+
+	// Fallback: create a simple message if HUD is wrong type
+	UE_LOG(LogTemp, Warning, TEXT("HUD is not MistLandInventoryHUD. Make sure GameMode is set to MistLandInventoryGameMode"));
+	
+	if (GEngine)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("InventoryInput: GameMode is not MistLandInventoryGameMode"));
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, TEXT("Set GameMode to MistLandInventoryGameMode in World Settings"));
 	}
 }
