@@ -4,6 +4,56 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SToolTip.h"
+
+static TSharedRef<SToolTip> MakeItemTooltip(const FInventoryItem& Item)
+{
+	FString TooltipText = FString::Printf(TEXT("%s\n"), *Item.ItemName);
+	TooltipText += FString::Printf(TEXT("ID: %d\n"), Item.ItemId);
+	TooltipText += FString::Printf(TEXT("Qtd: %d\n"), Item.Count);
+	
+	if (Item.bBind)
+	{
+		TooltipText += TEXT("Bound\n");
+	}
+	
+	switch (Item.ItemType)
+	{
+	case EItemType::Equipment:
+		TooltipText += FString::Printf(TEXT("Tipo: Equipamento\nSlot: %s"), *UMistLandInventoryComponent::GetSlotName(Item.EquipSlot));
+		if (Item.IsWeapon())
+		{
+			TooltipText += TEXT(" [VISUAL]");
+		}
+		break;
+	case EItemType::Consumable:
+		TooltipText += TEXT("Tipo: Consumivel");
+		break;
+	case EItemType::Material:
+		TooltipText += TEXT("Tipo: Material");
+		break;
+	default:
+		TooltipText += TEXT("Tipo: Outro");
+		break;
+	}
+	
+	if (Item.CanRecycle())
+	{
+		TooltipText += FString::Printf(TEXT("\nRecicla: x%d"), Item.RecyclGet);
+	}
+
+	return SNew(SToolTip)
+	[
+		SNew(SBorder)
+		.BorderImage(FAppStyle::Get().GetBrush("ToolPanel.GroupBorder"))
+		.Padding(8)
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(TooltipText))
+			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 12))
+		]
+	];
+}
 
 void SMistLandInventory::Construct(const FArguments& InArgs)
 {
@@ -12,7 +62,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SOverlay)
-		// Left - Mochila
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Center)
@@ -42,7 +91,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Center - Equipados
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
@@ -71,7 +119,6 @@ void SMistLandInventory::Construct(const FArguments& InArgs)
 				]
 			]
 		]
-		// Right - Inventario
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Center)
@@ -224,9 +271,16 @@ void SMistLandInventory::RebuildEquippedList()
 			];
 		}
 
+		TSharedRef<SWidget> SlotWidget = SNew(SBorder)
+			.Padding(2)
+			.ToolTip(Item.IsValid() ? MakeItemTooltip(Item) : TSharedPtr<SToolTip>())
+			[
+				Row
+			];
+
 		EquippedList->AddSlot().AutoHeight().Padding(2)
 		[
-			Row
+			SlotWidget
 		];
 	}
 }
@@ -262,7 +316,9 @@ void SMistLandInventory::RebuildInventoryList()
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(SBorder).Padding(4)
+				SNew(SBorder)
+				.Padding(4)
+				.ToolTip(MakeItemTooltip(Item))
 				[
 					SNew(STextBlock)
 					.Text(FText::FromString(Text))
@@ -324,7 +380,9 @@ void SMistLandInventory::RebuildBackpackList()
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1)
 			[
-				SNew(SBorder).Padding(4)
+				SNew(SBorder)
+				.Padding(4)
+				.ToolTip(MakeItemTooltip(Item))
 				[
 					SNew(STextBlock)
 					.Text(FText::FromString(Text))
