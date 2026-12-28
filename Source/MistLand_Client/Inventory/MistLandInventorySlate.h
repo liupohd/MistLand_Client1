@@ -14,7 +14,6 @@ public:
 	void Construct(const FArguments& InArgs);
 	void Refresh();
 
-	// Public for slot widget
 	FReply OnSlotClicked(int32 SlotIndex);
 	void ShowContextMenu(int32 SlotIndex, const FGeometry& Geometry, const FPointerEvent& MouseEvent);
 
@@ -26,6 +25,7 @@ private:
 	TSharedPtr<class SVerticalBox> BackpackList;
 	TSharedPtr<class SVerticalBox> RecyclePreviewList;
 	TSharedPtr<class SVerticalBox> EquippedList;
+	TSharedPtr<class SHorizontalBox> HotbarBox;
 	TSharedPtr<class SBorder> ContextMenu;
 	EItemTab CurrentTab = EItemTab::All;
 	EItemColor CurrentColorFilter = EItemColor::None;
@@ -49,17 +49,19 @@ private:
 	FReply OnContextMenuUse();
 	FReply OnContextMenuEquip();
 	FReply OnContextMenuClose();
+	FReply OnSortClicked();
+	FReply OnHotbarClicked(int32 HotbarIndex);
 	
 	void RebuildInventoryGrid();
 	void RebuildBackpackList();
 	void RebuildRecyclePreview();
 	void RebuildEquippedList();
+	void RebuildHotbar();
 	void HideContextMenu();
 	
 	TSharedRef<SWidget> CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack = false);
 };
 
-// Slot widget with tooltip and context menu
 class SInventorySlot : public SCompoundWidget
 {
 public:
