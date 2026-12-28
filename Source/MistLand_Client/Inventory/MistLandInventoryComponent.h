@@ -23,11 +23,23 @@ enum class EItemType : uint8
 };
 
 UENUM(BlueprintType)
+enum class EItemColor : uint8
+{
+	None = 0,
+	Green = 1,   // Verde
+	Blue = 2,    // Azul
+	Purple = 3,  // Roxo
+	Orange = 4,  // Laranja
+	Red = 5,     // Vermelho
+	Pink = 6     // Rosa
+};
+
+UENUM(BlueprintType)
 enum class EEquipSlot : uint8
 {
 	None = 0,
-	Weapon,      // Arma principal (visual)
-	OffHand,     // Escudo/secundaria
+	Weapon,
+	OffHand,
 	Helmet,
 	Chest,
 	Gloves,
@@ -67,6 +79,9 @@ struct FInventoryItem
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	EEquipSlot EquipSlot = EEquipSlot::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EItemColor Color = EItemColor::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FString ItemName;
@@ -144,7 +159,7 @@ public:
 	TArray<int32> RecycleSlotIndices;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, EEquipSlot EquipSlot = EEquipSlot::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
+	bool AddToBag(int32 ItemId, int32 Count, bool bBind = false, EItemType Type = EItemType::None, EEquipSlot EquipSlot = EEquipSlot::None, EItemColor Color = EItemColor::None, const FString& Name = TEXT(""), int32 RecyclType = 0, int32 RecyclGet = 0);
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	bool RemoveFromBag(int32 SlotIndex, int32 Count);
@@ -174,6 +189,9 @@ public:
 	TArray<FInventoryItem> GetItemsByTab(EItemTab Tab) const;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
+	TArray<FInventoryItem> GetItemsByColor(EItemColor Color) const;
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
 	int32 FindEmptyBagSlot() const;
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -199,6 +217,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	static FString GetSlotName(EEquipSlot Slot);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	static FString GetColorName(EItemColor Color);
+
+	UFUNCTION(BlueprintCallable, Category="Inventory")
+	static FLinearColor GetColorValue(EItemColor Color);
 
 protected:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
