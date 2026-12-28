@@ -26,6 +26,9 @@ private:
 	EItemColor CurrentColorFilter = EItemColor::None;
 	bool bRecycleMode = false;
 
+	static constexpr int32 GridColumns = 6;
+	static constexpr float SlotSize = 60.f;
+
 	FReply OnCloseClicked();
 	FReply OnTabClicked(EItemTab Tab);
 	FReply OnColorFilterClicked(EItemColor Color);
@@ -36,9 +39,12 @@ private:
 	FReply OnAddToRecycleClicked(int32 SlotIndex);
 	FReply OnExecuteRecycleClicked();
 	FReply OnUnequipClicked(EEquipSlot Slot);
+	FReply OnSlotClicked(int32 SlotIndex);
 	
-	void RebuildInventoryList();
+	void RebuildInventoryGrid();
 	void RebuildBackpackList();
 	void RebuildRecyclePreview();
 	void RebuildEquippedList();
+	
+	TSharedRef<SWidget> CreateSlotWidget(const FInventoryItem& Item, int32 SlotIndex, bool bIsBackpack = false);
 };
