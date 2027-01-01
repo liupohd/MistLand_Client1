@@ -47,18 +47,19 @@ Pet extremamente raro que gera **Orbes** a partir de carcaças de mobs.
 3. Pet SSS (no Codex) processa automaticamente
 4. Orbe é gerado baseado no nível do mob
 
-### Tabela de Orbes
+### Tabela de Orbes (E até SSS+)
 
 | Tier | Cor | Chance Base | Requisito |
 |------|-----|-------------|-----------|
-| **E** | Branco | 100% | Qualquer abate |
-| **D** | Verde | 30% | Mob nível 10+ |
-| **C** | Azul | 15% | Mob nível 20+ |
-| **B** | Roxo | 5% | Mob nível 40+ |
-| **A** | Laranja | 2% | Mob nível 60+ |
-| **S** | Vermelho | 0.5% | Mob nível 80+ |
-| **SS** | Rosa | 0.1% | Boss |
-| **SSS** | Dourado | 0.01% | Boss SSS / Raid |
+| **E** | Cinza | 100% | Qualquer abate |
+| **D** | Branco | 80% | Mob nível 5+ |
+| **C** | Verde | 50% | Mob nível 10+ |
+| **B** | Azul | 30% | Mob nível 20+ |
+| **A** | Roxo | 15% | Mob nível 30+ |
+| **S** | Laranja | 8% | Mob nível 40+ |
+| **SS** | Vermelho | 3% | Mob nível 50+ |
+| **SSS** | Rosa | 1% | Mob nível 70+ |
+| **SSS+** | Dourado | 0.1% | Boss / Raid |
 
 ### Modificadores
 
@@ -74,11 +75,11 @@ Pet extremamente raro que gera **Orbes** a partir de carcaças de mobs.
 
 ```
 Abate: Lobo Elite nível 45 (queimando, crítico)
-Base: Azul (C) = 15%
-+Elite: 15% + 20% = 35%
-+Status: 35% + 10% = 45%
-+Crítico: 45% + 5% = 50%
-Resultado: 50% chance de Roxo (B)
+Base: Laranja (S) = 8%
++Elite: 8% + 20% = 28%
++Status: 28% + 10% = 38%
++Crítico: 38% + 5% = 43%
+Resultado: 43% chance de Vermelho (SS)
 ```
 
 ---
@@ -88,9 +89,10 @@ Resultado: 50% chance de Roxo (B)
 | Orbe | Uso |
 |------|-----|
 | **E-D** | Craft básico, vender |
-| **C-B** | Craft intermediário, upgrade pet |
-| **A-S** | Craft avançado, transformação |
-| **SS-SSS** | Craft lendário, itens únicos |
+| **C-B** | Craft intermediário |
+| **A-S** | Craft avançado, upgrade pet |
+| **SS-SSS** | Craft lendário, transformação |
+| **SSS+** | Itens únicos, craft mítico |
 
 ---
 
@@ -116,7 +118,7 @@ Ter o pet no Codex ativa o passivo, mesmo sem estar contratado.
 ## 5. Resumo
 
 ```
-ABATE → CARCAÇA → PET SSS (CODEX) → ORBE
+ABATE → CARCAÇA → PET SSS (CODEX) → ORBE (E até SSS+)
                           ↓
                     Tier baseado em:
                     - Nível do mob
@@ -127,4 +129,4 @@ ABATE → CARCAÇA → PET SSS (CODEX) → ORBE
 
 ---
 
-**Documento atualizado.**
+**Documento atualizado com tiers E-SSS+.**
