@@ -8,36 +8,23 @@
 
 **Usar em TODOS os sistemas** (orbes, itens, pets, dungeons, construções)
 
-| Tier | Cor | Chance Base | Requisito Base |
-|------|-----|-------------|----------------|
-| **E** | Cinza | 100% | Qualquer |
-| **D** | Branco | 80% | Nível 5+ |
-| **C** | Verde | 50% | Nível 10+ |
-| **B** | Azul | 30% | Nível 20+ |
-| **A** | Roxo | 15% | Nível 30+ |
-| **S** | Laranja | 8% | Nível 40+ |
-| **SS** | Vermelho | 3% | Nível 50+ |
-| **SSS** | Rosa | 1% | Nível 70+ |
-| **SSS+** | Dourado | 0.1% | Boss/Raid |
+| Tier | Cor | Chance Base |
+|------|-----|-------------|
+| **E** | Cinza | 100% |
+| **D** | Branco | 80% |
+| **C** | Verde | 50% |
+| **B** | Azul | 30% |
+| **A** | Roxo | 15% |
+| **S** | Laranja | 8% |
+| **SS** | Vermelho | 3% |
+| **SSS** | Rosa | 1% |
+| **SSS+** | Dourado | 0.1% |
+
+**Sem requisito de nível.** Tier é sorte pura.
 
 ---
 
 ## Ajuste por Reencarnação
-
-### Fórmula de Nível Efetivo
-
-```
-Nível_Efetivo = (Reencarnação * 100) + Nível_Atual
-```
-
-### Exemplos
-
-| Reencarnação | Nível Atual | Nível Efetivo | Tier Máximo |
-|---------------|--------------|----------------|-------------|
-| 0 | 50 | 50 | SS |
-| 1 | 30 | 130 | SSS+ |
-| 2 | 10 | 210 | SSS+ |
-| 5 | 1 | 501 | SSS+ |
 
 ### Bônus de Chance por Reencarnação
 
@@ -59,7 +46,7 @@ Nível_Efetivo = (Reencarnação * 100) + Nível_Atual
 
 ### Itens
 - Usa tabela padrão
-- Drop baseado em nível efetivo
+- Drop baseado em sorte
 
 ### Pets
 - Usa tabela padrão
@@ -82,11 +69,11 @@ TABELA PADRÃO (E até SSS+)
         ↓
     Aplicada em todos os sistemas
         ↓
-    Ajustada por Nível Efetivo
+    Sem requisito de nível (sorte pura)
         ↓
-    Nível Efetivo = (Reencarnação * 100) + Nível
+    Reencarnação dá bônus de chance
 ```
 
 ---
 
-**Documento padrão criado.**
+**Documento atualizado.**
