@@ -104,6 +104,18 @@ A IA não só mata. Ela **tira sarro** do jogador.
 | **Roubo de Tempo** | Inimigo fica correndo em círculo só pra irritar |
 | **Mensagem** | Aparece texto flutuante zoando ("Você caiu nessa?") |
 | **Item Falso** | Mostra item raro no chão que some quando se aproxima |
+| **Porta Falsa** | Porta ou passagem que some ou vira parede |
+| **Aliado Falso** | NPC que parece ajudar e depois trai |
+| **Eco de Voz** | Imita a voz de um jogador da party |
+| **Contagem Regressiva** | Mostra timer falso de bomba ou armadilha |
+| **Espelho** | Inimigo copia os movimentos do jogador de forma irritante |
+| **Presente** | Deixa um item no chão. Ao pegar, prende o jogador |
+| **Luz Falsa** | Luz no fim do corredor que some e spawna inimigos |
+| **Chão Falso** | Chão que parece sólido e desaba |
+| **Risada** | Inimigo ri de longe sem atacar, só pra irritar |
+| **Item Roubado de Volta** | Devolve o item roubado... e explode |
+| **NPC Chorando** | NPC pedindo ajuda. Ao se aproximar, é emboscada |
+| **Marca no Chão** | Marca que parece segura. Ao pisar, ativa armadilha |
 
 ### Exemplos
 - Uma ninfa aparece, pega um item importante e sai correndo rindo
@@ -111,6 +123,11 @@ A IA não só mata. Ela **tira sarro** do jogador.
 - Inimigo imita o som de drop de item raro. Jogador vai atrás e cai em emboscada
 - Depois de te derrubar, inimigo fica dançando em cima do seu corpo
 - Inimigo pega um item seu, mostra pra você e joga no precipício
+- Porta que você acabou de passar some atrás de você
+- NPC ferido pede ajuda. Ao se aproximar, ele se levanta e ataca junto com emboscada
+- Inimigo devolve o item que roubou. Ao pegar, explode e te prende
+- Luz no fim do corredor. Quando chega, a luz some e o corredor fecha
+- Inimigo fica rindo de longe sem atacar. Quando você ignora, ele ataca pelas costas
 
 ---
 
@@ -183,7 +200,7 @@ Tudo no mapa pode matar
     ↓
 IA embosca, coopera, sacrifica, arma armadilhas
     ↓
-IA zoa: rouba item, falso loot, provoca
+IA zoa: rouba item, falso loot, provoca, porta falsa, NPC traidor
     ↓
 Escolhe habilidade ou sai
     ↓
@@ -192,4 +209,4 @@ Morre? Penalidade
 
 ---
 
-**Documento atualizado com IA psicológica.**
+**Documento atualizado com mais tipos de zoeira.**
