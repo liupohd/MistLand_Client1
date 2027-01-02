@@ -12,7 +12,7 @@ Modo diário de **dificuldade extrema e miserável**, jogável solo ou em equipe
 
 **Limite:** 1 vez por dia (reset diário).
 
-**Filosofia:** Tudo no mapa pode matar. O jogador deve desconfiar de tudo.
+**Filosofia:** Tudo no mapa pode matar. O jogador deve desconfiar de tudo. A IA brinca com a sanidade do jogador.
 
 ---
 
@@ -59,6 +59,7 @@ Após limpar o andar:
 | **Boss Rush** | Vários mini-bosses antes do principal |
 | **Caça** | Inimigos caçam ativamente o jogador |
 | **Sacrifício** | Inimigos se matam para buffar outros |
+| **Psicológico** | IA zoa o jogador de propósito |
 
 ---
 
@@ -77,6 +78,7 @@ Os inimigos não são burros. Eles:
 | **Adaptação** | Mudam estratégia se o jogador usar o mesmo ataque |
 | **Fuga Inteligente** | Recuam quando estão perdendo para chamar reforço |
 | **Prioridade** | Focam jogadores com pouca vida ou curandeiros |
+| **Zoeira** | Brincam com o jogador de propósito |
 
 ### Exemplos Práticos
 - Um inimigo finge estar morto e ataca quando o jogador se aproxima
@@ -84,6 +86,31 @@ Os inimigos não são burros. Eles:
 - Inimigo suporte cura o tank enquanto outros atacam
 - Inimigo atrai o jogador para uma sala que fecha e enche de gás
 - Ao ver o jogador usar muito uma skill, inimigos começam a se espalhar ou usar cobertura
+
+---
+
+## IA Psicológica (Zoeira)
+
+A IA não só mata. Ela **tira sarro** do jogador.
+
+### Comportamentos de Zoeira
+| Comportamento | Descrição |
+|---------------|----------|
+| **Roubo** | Ninfa do mal rouba um item do inventário e sai correndo |
+| **Falso Loot** | Item brilhante no chão explode ou é armadilha |
+| **Imitação** | Inimigo imita o som de um aliado ou de drop |
+| **Provocação** | Inimigo dança ou faz gestos depois de acertar |
+| **Falso Recuo** | Finge fugir e volta com reforço |
+| **Roubo de Tempo** | Inimigo fica correndo em círculo só pra irritar |
+| **Mensagem** | Aparece texto flutuante zoando ("Você caiu nessa?") |
+| **Item Falso** | Mostra item raro no chão que some quando se aproxima |
+
+### Exemplos
+- Uma ninfa aparece, pega um item importante e sai correndo rindo
+- Baú brilhante no meio do mapa. Ao abrir, explode e spawna inimigos
+- Inimigo imita o som de drop de item raro. Jogador vai atrás e cai em emboscada
+- Depois de te derrubar, inimigo fica dançando em cima do seu corpo
+- Inimigo pega um item seu, mostra pra você e joga no precipício
 
 ---
 
@@ -104,6 +131,7 @@ Os inimigos não são burros. Eles:
 | Marca do Abismo | Sangramento em ataques |
 | Olho Atento | Destaca inimigos escondidos por 3s |
 | Passos Silenciosos | Inimigos demoram mais para te detectar |
+| Olho Cínico | Mostra quando algo é armadilha ou falso |
 
 ---
 
@@ -155,6 +183,8 @@ Tudo no mapa pode matar
     ↓
 IA embosca, coopera, sacrifica, arma armadilhas
     ↓
+IA zoa: rouba item, falso loot, provoca
+    ↓
 Escolhe habilidade ou sai
     ↓
 Morre? Penalidade
@@ -162,4 +192,4 @@ Morre? Penalidade
 
 ---
 
-**Documento atualizado com dificuldade extrema e IA avançada.**
+**Documento atualizado com IA psicológica.**
