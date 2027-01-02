@@ -12,7 +12,7 @@ Modo diário de **dificuldade extrema e miserável**, jogável solo ou em equipe
 
 **Limite:** 1 vez por dia (reset diário).
 
-**Filosofia:** Tudo no mapa pode matar. O jogador deve desconfiar de tudo. A IA brinca com a sanidade do jogador.
+**Filosofia:** Tudo no mapa pode matar. O jogador deve desconfiar de tudo. A IA brinca com a sanidade do jogador. Às vezes quebra a quarta parede.
 
 ---
 
@@ -131,6 +131,38 @@ A IA não só mata. Ela **tira sarro** do jogador.
 
 ---
 
+## Quebra de Quarta Parede
+
+A IA sabe que é um jogo. E ela zoa o jogador por isso.
+
+### Comportamentos
+| Comportamento | Descrição |
+|---------------|----------|
+| **Mensagem Direta** | Texto na tela falando com o jogador ("Você tá jogando mal hoje") |
+| **Referência ao Inventário** | Inimigo comenta o que você tem no inventário |
+| **Falso Crash** | Tela fica preta por 1 segundo com mensagem de erro fake |
+| **Contador de Mortes** | Texto mostra quantas vezes você morreu hoje |
+| **Dica Falsa** | Aparece dica de jogo que é mentira |
+| **Nome do Jogador** | Inimigo fala o nome do personagem de forma zoada |
+| **Referência ao Ping** | "Seu ping tá alto, né?" (mesmo offline) |
+| **Menu Fake** | Abre um menu falso de "Desistir?" no meio da luta |
+| **Conquista Fake** | Notificação de conquista zoando ("Morreu de novo") |
+| **Som de Sistema** | Som de notificação do sistema no meio da luta |
+| **Cursor Sumindo** | Cursor some por 2 segundos (em PC) |
+| **Texto no Chat** | Mensagem no chat do jogo zoando (mesmo solo) |
+
+### Exemplos
+- Texto na tela: "Você tá demorando demais"
+- Inimigo diz: "Tá com a poção de HP no slot 3, né? Usa logo"
+- Tela fica preta por 1s com "Erro de conexão" fake
+- Notificação: "Conquista desbloqueada: Morreu 5 vezes hoje"
+- Menu aparece no meio da luta: "Deseja sair do jogo?"
+- Inimigo: "Seu nome é [Nome]? Que nome feio"
+- Som de notificação do Windows no meio da luta
+- Texto no chat: "Sistema: Você está jogando mal"
+
+---
+
 ## Habilidades do Modo
 
 - Exclusivas do Abismo
@@ -200,7 +232,9 @@ Tudo no mapa pode matar
     ↓
 IA embosca, coopera, sacrifica, arma armadilhas
     ↓
-IA zoa: rouba item, falso loot, provoca, porta falsa, NPC traidor
+IA zoa: rouba item, falso loot, provoca
+    ↓
+IA quebra a quarta parede: mensagem direta, falso crash, conquista fake
     ↓
 Escolhe habilidade ou sai
     ↓
@@ -209,4 +243,4 @@ Morre? Penalidade
 
 ---
 
-**Documento atualizado com mais tipos de zoeira.**
+**Documento atualizado com quebra de quarta parede.**
