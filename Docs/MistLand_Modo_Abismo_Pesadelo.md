@@ -6,11 +6,13 @@
 
 ## Conceito
 
-Modo diário de alta dificuldade, jogável solo ou em equipe.
+Modo diário de **dificuldade extrema e miserável**, jogável solo ou em equipe.
 
 **Disponibilidade:** Apenas no Modo Pesadelo.
 
 **Limite:** 1 vez por dia (reset diário).
+
+**Filosofia:** Tudo no mapa pode matar. O jogador deve desconfiar de tudo.
 
 ---
 
@@ -18,81 +20,117 @@ Modo diário de alta dificuldade, jogável solo ou em equipe.
 
 ### Andares
 Cada andar tem:
-1. **Onda de inimigos** (quantidade e dificuldade escalam)
-2. **Boss** do andar
+1. **Onda de inimigos** (quantidade, tipo e comportamento escalam)
+2. **Boss** do andar (com mecânicas pesadas e inteligentes)
 
 Após limpar o andar:
 - Jogador recebe **3 habilidades aleatórias** exclusivas do modo
 - Escolhe **1**
 - Habilidade fica ativa até o fim da run
-- Se a mesma habilidade aparecer novamente em andares futuros, pode ser **melhorada** (rank up)
+- Se a mesma habilidade aparecer novamente, pode ser **melhorada**
 
 ### Progressão
 - Após cada andar, o jogador pode:
-  - **Continuar** para o próximo (mais difícil + mais recompensa)
+  - **Continuar** (mais difícil + mais recompensa)
   - **Parar e sair** com as recompensas acumuladas
 
 - Se **morrer** dentro do Abismo:
   - Perde parte das recompensas da run
   - Perde as habilidades temporárias da run
-  - Possível penalidade temporária fora do modo (ex: -10% XP por 1 hora)
+  - Debuff temporário fora do modo
 
 ---
 
-## Dificuldade
+## Dificuldade (Nível Miserável)
 
-- Extremamente alta desde o início
-- Escala agressivamente por andar
-- Inimigos com mecânicas pesadas
-- Menos margem de erro
-- Bosses com fases e mecânicas únicas
+### Tudo Mata
+- Inimigos comuns são letais
+- Armadilhas ambientais em todo lugar
+- Objetos interativos podem ser armadilhas
+- Até elementos do cenário podem ser perigosos (ex: flor que explode, poça que puxa, pedra que rola)
 
-**Objetivo:** Ser um desafio real, não farm fácil.
+### Tipos de Andar
+| Tipo | Descrição |
+|------|----------|
+| **Onda Pura** | Muitos inimigos ao mesmo tempo |
+| **Emboscada** | Inimigos aparecem de pontos ocultos |
+| **Labirinto** | Mapa confuso + inimigos inteligentes |
+| **Armadilha** | Cenário cheio de armadilhas + poucos inimigos fortes |
+| **Boss Rush** | Vários mini-bosses antes do principal |
+| **Caça** | Inimigos caçam ativamente o jogador |
+| **Sacrifício** | Inimigos se matam para buffar outros |
+
+---
+
+## IA dos Inimigos (Avançada)
+
+Os inimigos não são burros. Eles:
+
+### Comportamentos
+| Comportamento | Descrição |
+|---------------|----------|
+| **Emboscada** | Esperam em pontos cegos ou atrás de objetos |
+| **Cooperação** | Um atrai, outro ataca pelas costas |
+| **Sacrifício** | Inimigo fraco se explode para abrir guarda ou buffar aliados |
+| **Armadilhas** | Empurram o jogador para armadilhas ou ativam mecanismos |
+| **Organização** | Formam grupos com papéis (tank, dano, suporte) |
+| **Adaptação** | Mudam estratégia se o jogador usar o mesmo ataque |
+| **Fuga Inteligente** | Recuam quando estão perdendo para chamar reforço |
+| **Prioridade** | Focam jogadores com pouca vida ou curandeiros |
+
+### Exemplos Práticos
+- Um inimigo finge estar morto e ataca quando o jogador se aproxima
+- Grupo empurra o jogador para um precipício
+- Inimigo suporte cura o tank enquanto outros atacam
+- Inimigo atrai o jogador para uma sala que fecha e enche de gás
+- Ao ver o jogador usar muito uma skill, inimigos começam a se espalhar ou usar cobertura
 
 ---
 
 ## Habilidades do Modo
 
-- Exclusivas do Abismo do Pesadelo
-- Fortes e sinérgicas
-- Temporárias (só valem na run)
-- Podem ser melhoradas se reaparecerem
+- Exclusivas do Abismo
+- Fortes, mas não quebram a dificuldade
+- Temporárias
+- Podem ser melhoradas
 
-### Exemplos de Habilidades
-| Habilidade | Efeito Base | Melhoria |
-|------------|-------------|----------|
-| Sede de Sangue | +15% dano abaixo de 50% HP | +25% |
-| Eco da Morte | Ao matar, 20% chance de explodir | 35% chance |
-| Corrente de Ferro | -20% velocidade inimigos próximos | -30% |
-| Último Suspiro | Ao morrer, revive com 30% HP (1x) | 50% HP |
-| Marca do Abismo | Ataques aplicam debuff de sangramento | Sangramento mais forte |
+### Exemplos
+| Habilidade | Efeito |
+|------------|--------|
+| Sede de Sangue | +dano com pouca vida |
+| Eco da Morte | Explosão ao matar |
+| Corrente de Ferro | Slow em inimigos próximos |
+| Último Suspiro | Revive 1x com pouca vida |
+| Marca do Abismo | Sangramento em ataques |
+| Olho Atento | Destaca inimigos escondidos por 3s |
+| Passos Silenciosos | Inimigos demoram mais para te detectar |
 
 ---
 
 ## Recompensas
 
-Escalam com a profundidade alcançada.
+Escalam com a profundidade.
 
-| Andar | Recompensa Base |
-|-------|-----------------|
-| 1-3 | Gold + Materiais comuns |
+| Andar | Recompensa |
+|-------|------------|
+| 1-3 | Gold + Materiais |
 | 4-6 | Materiais raros + Orbes |
-| 7-9 | Itens de alto tier + Cosméticos |
-| 10+ | Itens exclusivos + Alta chance de SSS+ |
+| 7-9 | Itens alto tier |
+| 10+ | Exclusivos + alta chance SSS+ |
 
-**Bônus de equipe:** Recompensa ligeiramente maior em grupo (mas dificuldade também aumenta).
+**Equipe:** +20% recompensa, mas inimigos mais resistentes e inteligentes.
 
 ---
 
-## Modo Solo vs Equipe
+## Solo vs Equipe
 
 | Modo | Característica |
 |------|----------------|
-| **Solo** | Mais difícil individualmente, recompensas base |
-| **Equipe (2-4)** | Inimigos mais resistentes, recompensas +20%, habilidades individuais |
+| Solo | Dificuldade máxima individual |
+| Equipe (2-4) | Inimigos mais fortes e coordenados |
 
-- Habilidades são **individuais** (cada jogador escolhe as suas)
-- Morte de um jogador não encerra a run (mas ele fica fora até o próximo andar ou sofre penalidade)
+- Habilidades individuais
+- Morte de um não encerra a run (mas ele fica fora até o próximo andar)
 
 ---
 
@@ -100,29 +138,28 @@ Escalam com a profundidade alcançada.
 
 | Situação | Penalidade |
 |-----------|------------|
-| Morre e sai | Perde 50% das recompensas da run |
-| Morre e continua (se permitido) | Perde 1 habilidade aleatória da run |
-| Wipe total | Perde todas as recompensas da run + debuff temporário |
+| Morre e sai | Perde 50% das recompensas |
+| Morre e continua | Perde 1 habilidade aleatória |
+| Wipe total | Perde tudo da run + debuff temporário |
 
 ---
 
-## Resumo do Fluxo
+## Resumo
 
 ```
-ENTRA NO ABISMO (1x/dia)
-        ↓
-    ANDAR 1: Onda + Boss
-        ↓
-    Escolhe 1 de 3 habilidades
-        ↓
-    Continua ou Sai?
-        ↓
-    ANDAR 2... (mais difícil)
-        ↓
-    Morre? → Penalidade
-    Sai? → Recompensas
+ENTRA (1x/dia)
+    ↓
+ANDAR: Onda inteligente + Boss
+    ↓
+Tudo no mapa pode matar
+    ↓
+IA embosca, coopera, sacrifica, arma armadilhas
+    ↓
+Escolhe habilidade ou sai
+    ↓
+Morre? Penalidade
 ```
 
 ---
 
-**Documento criado.**
+**Documento atualizado com dificuldade extrema e IA avançada.**
